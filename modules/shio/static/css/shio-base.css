@@ -1,5 +1,6 @@
 :root {
   --bottom-nav-height: 64px;
+  --radius-none: 0;
   --sh-lacquer: #8e1b1b;
   --sh-lacquer-rgb: 142, 27, 27;
   --sh-lacquer-deep: #4a0b0d;

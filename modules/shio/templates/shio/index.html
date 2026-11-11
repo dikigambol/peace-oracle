@@ -17,22 +17,26 @@
         </button>
         <div class="sh-d-body">
           <aside class="sh-card sh-d-panel sh-d-almanac-panel">
-            <div class="sh-almanac-head">
-              <button class="sh-daily-icon daily-icon-tappable" type="button" id="d-daily-icon" data-board-trigger aria-label="Ikon shio hari ini">
-                <span class="icon-hanzi" data-part="icon">✨</span>
-              </button>
-              <div>
-                <p class="sh-eyebrow">Almanak kosmik</p>
-                <h2 class="sh-card-title sh-almanac-name" id="d-daily-name">...</h2>
+            <div class="sh-d-almanac-top">
+              <div class="sh-almanac-head">
+                <button class="sh-daily-icon daily-icon-tappable" type="button" id="d-daily-icon" data-board-trigger aria-label="Ikon shio hari ini">
+                  <span class="icon-hanzi" data-part="icon">✨</span>
+                </button>
+                <div>
+                  <p class="sh-eyebrow">Almanak kosmik</p>
+                  <h2 class="sh-card-title sh-almanac-name" id="d-daily-name">...</h2>
+                </div>
+              </div>
+              <div class="sh-d-almanac-date">
+                <label class="sh-field" for="d-daily-date">
+                  <span class="sh-label">Tanggal</span>
+                  <input class="sh-input" id="d-daily-date" placeholder="Pilih tanggal" readonly autocomplete="off" />
+                </label>
+                <button class="sh-btn sh-btn-ghost" type="button" id="d-daily-today">
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Kembali ke hari ini
+                </button>
               </div>
             </div>
-            <label class="sh-field" for="d-daily-date">
-              <span class="sh-label">Tanggal</span>
-              <input class="sh-input" id="d-daily-date" placeholder="Pilih tanggal" readonly autocomplete="off" />
-            </label>
-            <button class="sh-btn sh-btn-ghost sh-btn-block" type="button" id="d-daily-today">
-              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Kembali ke hari ini
-            </button>
             <div class="daily-pillar sh-d-daily-pillar" id="d-daily-pillar" hidden></div>
           </aside>
           <div class="sh-d-results">
