@@ -1,5 +1,19 @@
 {% extends 'tarot/_tavola.html' %}
 {% set numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'] %}
+{% macro tile_faces(feature, numeral) %}
+<span class="tr-tile-inner">
+  <span class="tr-tile-face tr-tile-front">
+    <span class="tr-tile-num" aria-hidden="true">{{ numeral }}</span>
+    <i class="fa-solid {{ feature.icon }} tr-tile-icon" aria-hidden="true"></i>
+    <span class="tr-tile-title">{{ feature.title }}</span>
+  </span>
+  <span class="tr-tile-face tr-tile-back">
+    <span class="tr-tile-back-title" aria-hidden="true">{{ feature.title }}</span>
+    <span class="tr-tile-text">{{ feature.text }}</span>
+    <span class="tr-tile-cta" aria-hidden="true">Buka <i class="fa-solid fa-arrow-right"></i></span>
+  </span>
+</span>
+{% endmacro %}
 {% block title %}Tarot - Peace Oracle{% endblock %}
 {% block description %}Tarot Oracle: kartu harian, bacaan spread, ya atau tidak, bacaan hubungan, kartu lahir, dan ensiklopedia 78 kartu Rider-Waite.{% endblock %}
 {% block layouts %}
@@ -33,10 +47,7 @@
       <nav class="tr-tiles" aria-label="Fitur Tarot">
         {% for feature in features if feature.key != 'harian' %}
         <a class="tr-tile" href="{{ url_for(feature.endpoint) }}">
-          <span class="tr-tile-num" aria-hidden="true">{{ numerals[loop.index0] }}</span>
-          <i class="fa-solid {{ feature.icon }} tr-tile-icon" aria-hidden="true"></i>
-          <span class="tr-tile-title">{{ feature.title }}</span>
-          <span class="tr-tile-text">{{ feature.text }}</span>
+          {{ tile_faces(feature, numerals[loop.index0]) }}
         </a>
         {% endfor %}
       </nav>
@@ -65,10 +76,7 @@
         <nav class="tr-tiles" aria-label="Fitur Tarot">
           {% for feature in features if feature.key != 'harian' %}
           <a class="tr-tile" href="{{ url_for(feature.endpoint) }}">
-            <span class="tr-tile-num" aria-hidden="true">{{ numerals[loop.index0] }}</span>
-            <i class="fa-solid {{ feature.icon }} tr-tile-icon" aria-hidden="true"></i>
-            <span class="tr-tile-title">{{ feature.title }}</span>
-            <span class="tr-tile-text">{{ feature.text }}</span>
+            {{ tile_faces(feature, numerals[loop.index0]) }}
           </a>
           {% endfor %}
         </nav>

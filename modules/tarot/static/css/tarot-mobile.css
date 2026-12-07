@@ -299,9 +299,13 @@
   gap: 14px;
 }
 
-.tr-tile {
-  min-height: 210px;
-  padding: 20px 12px 16px;
+.tr-tile-front {
+  padding-top: 20px;
+}
+
+.tr-tile-back {
+  gap: 8px;
+  padding: 16px 12px;
 }
 
 .tr-tile:nth-child(odd) {
@@ -319,9 +323,9 @@
 }
 
 .tr-tile-icon {
-  width: 44px;
-  height: 44px;
-  font-size: 1rem;
+  width: 54px;
+  height: 54px;
+  font-size: 1.2rem;
 }
 
 .tr-tile-title {
@@ -329,9 +333,6 @@
 }
 
 .tr-tile-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: 0.95rem;
 }

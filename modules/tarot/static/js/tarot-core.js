@@ -1117,12 +1117,35 @@
     if (renderers[next]) renderers[next].activate(state);
   }
 
+  function bindTileFlips() {
+    const tiles = Array.from(app.querySelectorAll(".tr-tile"));
+    if (!tiles.length) return;
+    const touchOnly = window.matchMedia("(hover: none)");
+    const unflip = (except) => {
+      tiles.forEach((tile) => {
+        if (tile !== except) tile.classList.remove("is-flipped");
+      });
+    };
+    tiles.forEach((tile) => {
+      tile.addEventListener("click", (event) => {
+        if (!touchOnly.matches || tile.classList.contains("is-flipped")) return;
+        event.preventDefault();
+        unflip(tile);
+        tile.classList.add("is-flipped");
+      });
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".tr-tile")) unflip(null);
+    });
+  }
+
   function boot() {
     app = byId("tr-app");
     if (!app) return;
     readDeckOptions();
     setDeck(readStoredDeck(), false);
     bindDeckControls();
+    bindTileFlips();
     if (app.dataset.page && PAYLOAD_BUILDERS[app.dataset.page]) {
       state = Object.assign({}, state, {
         form: {
