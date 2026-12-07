@@ -300,7 +300,11 @@
 }
 
 .tr-tile-front {
-  padding-top: 20px;
+  padding: 15px 0 13px;
+}
+
+.tr-tile-arch {
+  margin: 2px 16px 0;
 }
 
 .tr-tile-back {
@@ -323,13 +327,13 @@
 }
 
 .tr-tile-icon {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   font-size: 1.2rem;
 }
 
 .tr-tile-title {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .tr-tile-text {
