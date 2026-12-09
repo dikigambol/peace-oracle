@@ -33,7 +33,7 @@
       </label>
       <label class="sh-field" for="m-room-birth">
         <span class="sh-label">Tanggal lahirmu</span>
-        <input class="sh-input" id="m-room-birth" type="date" />
+        <input class="sh-input" id="m-room-birth" data-me="birth-date" type="date" />
       </label>
       <p class="sh-hint">Tanggal lahir hanya dipakai untuk menghitung shio dan tidak ditampilkan ke peserta lain.</p>
       <button type="submit" class="sh-btn sh-btn-primary sh-btn-block" id="m-room-join-submit">Gabung</button>
@@ -122,7 +122,7 @@
         </label>
         <label class="sh-field" for="m-quiz-birth">
           <span class="sh-label">Tanggal lahirmu</span>
-          <input class="sh-input" id="m-quiz-birth" type="date" />
+          <input class="sh-input" id="m-quiz-birth" data-me="birth-date" type="date" />
         </label>
         {{ quiz_options() }}
       </div>

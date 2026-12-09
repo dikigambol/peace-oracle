@@ -336,3 +336,260 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   frame = requestAnimationFrame(loop);
 });
+
+const ME_KEY = "peace_me";
+const ME_FIELDS = { "birth-date": "date", "birth-time": "time", "birth-city": "city" };
+const ME_PATTERNS = { date: /^\d{4}-\d{2}-\d{2}$/, time: /^\d{2}:\d{2}$/ };
+const ME_CITY_MAX = 60;
+
+function cleanMeValue(key, value) {
+  const text = String(value || "").trim();
+  if (key === "city") return text.slice(0, ME_CITY_MAX);
+  return ME_PATTERNS[key].test(text) ? text : "";
+}
+
+function readMe() {
+  try {
+    const data = JSON.parse(localStorage.getItem(ME_KEY) || "{}");
+    return data && typeof data === "object" ? data : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+window.PeaceMe = {
+  get() {
+    const data = readMe();
+    const result = {};
+    Object.values(ME_FIELDS).forEach((key) => {
+      const value = cleanMeValue(key, data[key]);
+      if (value) result[key] = value;
+    });
+    return result;
+  },
+  set(key, value) {
+    const clean = cleanMeValue(key, value);
+    if (!clean) return;
+    const data = window.PeaceMe.get();
+    data[key] = clean;
+    try {
+      localStorage.setItem(ME_KEY, JSON.stringify(data));
+    } catch (e) {}
+  },
+  forget() {
+    try {
+      localStorage.removeItem(ME_KEY);
+    } catch (e) {}
+  },
+};
+
+const prefilledFields = new Set();
+const prefillNotes = new Set();
+let prefilling = false;
+
+function fieldBound(input, name) {
+  const value = input.getAttribute(name) || input.dataset[name] || "";
+  return ME_PATTERNS.date.test(value) ? value : "";
+}
+
+function setFieldValue(input, value) {
+  const picker = input._flatpickr;
+  if (picker) {
+    if (value) picker.setDate(value, true);
+    else picker.clear();
+    return;
+  }
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function dropPrefillNote(input) {
+  const note = input.parentElement && input.parentElement.querySelector(":scope > .co-me-note");
+  if (note) {
+    note.remove();
+    prefillNotes.delete(note);
+  }
+}
+
+function forgetMe() {
+  window.PeaceMe.forget();
+  prefilling = true;
+  prefilledFields.forEach((input) => setFieldValue(input, ""));
+  prefilling = false;
+  prefilledFields.clear();
+  prefillNotes.forEach((note) => note.remove());
+  prefillNotes.clear();
+  window.showToast("Data lahir dihapus dari perangkat ini.", "info");
+}
+
+function addPrefillNote(input) {
+  const note = document.createElement("p");
+  note.className = "co-me-note";
+  const text = document.createElement("span");
+  text.textContent = "Diisi dari kunjungan sebelumnya ·";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Lupakan";
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    forgetMe();
+  });
+  note.append(text, button);
+  input.parentElement.appendChild(note);
+  prefillNotes.add(note);
+}
+
+function prefillMe() {
+  const me = window.PeaceMe.get();
+  if (!Object.keys(me).length) return;
+  prefilling = true;
+  document.querySelectorAll("input[data-me]").forEach((input) => {
+    const key = ME_FIELDS[input.dataset.me];
+    const value = key && me[key];
+    if (!value || input.value) return;
+    if (key === "date") {
+      const min = fieldBound(input, "min");
+      const max = fieldBound(input, "max");
+      if ((min && value < min) || (max && value > max)) return;
+    }
+    setFieldValue(input, value);
+    if (!input.value) return;
+    prefilledFields.add(input);
+    if (key === "date") addPrefillNote(input);
+  });
+  prefilling = false;
+}
+
+document.addEventListener(
+  "change",
+  (event) => {
+    const input = event.target;
+    if (prefilling || !(input instanceof HTMLInputElement) || !input.dataset.me) return;
+    const key = ME_FIELDS[input.dataset.me];
+    if (!key) return;
+    window.PeaceMe.set(key, input.value);
+    if (prefilledFields.delete(input)) dropPrefillNote(input);
+  },
+  true
+);
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(prefillMe, 0);
+});
+
+const REVIEW_TEXT_MIN = 5;
+
+function reviewStars(value) {
+  const wrap = document.createElement("span");
+  wrap.className = "co-stars";
+  wrap.setAttribute("aria-hidden", "true");
+  for (let i = 1; i <= 5; i += 1) {
+    const star = document.createElement("i");
+    star.className = (i <= value ? "fa-solid" : "fa-regular") + " fa-star";
+    wrap.appendChild(star);
+  }
+  return wrap;
+}
+
+function reviewItem(review) {
+  const item = document.createElement("li");
+  item.className = "co-review-item";
+  const meta = document.createElement("div");
+  meta.className = "co-review-meta";
+  const name = document.createElement("strong");
+  name.textContent = review.name || "Anonim";
+  const label = document.createElement("span");
+  label.className = "co-sr";
+  label.textContent = review.rating + " dari 5 bintang";
+  meta.append(name, reviewStars(review.rating), label);
+  const text = document.createElement("p");
+  text.textContent = review.text;
+  const date = document.createElement("time");
+  date.textContent = review.date;
+  item.append(meta, text, date);
+  return item;
+}
+
+function renderReviewSummary(average, count) {
+  const summary = document.querySelector("[data-review-summary]");
+  if (!summary) return;
+  const stars = summary.querySelector("[data-review-avg-stars]");
+  const text = summary.querySelector("[data-review-summary-text]");
+  if (stars) {
+    stars.replaceChildren(reviewStars(Math.round(average)));
+    stars.hidden = !count;
+  }
+  if (text) {
+    text.textContent = count
+      ? average.toFixed(1).replace(".", ",") + " dari 5 · " + count + " ulasan"
+      : "Belum ada ulasan. Jadilah yang pertama!";
+  }
+}
+
+function bindReviewForm(form) {
+  const text = form.querySelector('[name="text"]');
+  const name = form.querySelector('[name="name"]');
+  const counter = form.querySelector("[data-review-count]");
+  const button = form.querySelector('[type="submit"]');
+  const list = document.querySelector("[data-review-list]");
+  const empty = document.querySelector("[data-review-empty]");
+  const syncCount = () => {
+    if (counter) counter.textContent = text.value.length + "/" + text.maxLength;
+  };
+  text.addEventListener("input", syncCount);
+  syncCount();
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const rating = form.querySelector('[name="rating"]:checked');
+    if (!rating) {
+      window.showToast("Pilih bintang dulu ya.", "info");
+      return;
+    }
+    if (text.value.trim().length < REVIEW_TEXT_MIN) {
+      window.showToast("Ulasan minimal " + REVIEW_TEXT_MIN + " karakter.", "info");
+      text.focus();
+      return;
+    }
+    window.setButtonLoading(button, true, "Mengirim...");
+    try {
+      const data = await window.fetchJson("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: Number(rating.value), name: name.value, text: text.value }),
+      });
+      if (list) list.prepend(reviewItem(data.review));
+      if (empty) empty.hidden = true;
+      renderReviewSummary(data.average, data.count);
+      form.reset();
+      syncCount();
+      window.showToast("Terima kasih atas ulasanmu!", "info");
+    } catch (error) {
+      window.showToast(error.message, "error");
+    } finally {
+      window.setButtonLoading(button, false);
+    }
+  });
+}
+
+function bindReviewMore(button) {
+  const list = document.querySelector("[data-review-list]");
+  button.addEventListener("click", async () => {
+    window.setButtonLoading(button, true, "Memuat...");
+    try {
+      const data = await window.fetchJson("/api/reviews?before=" + encodeURIComponent(button.dataset.cursor || ""));
+      data.items.forEach((review) => list.appendChild(reviewItem(review)));
+      button.dataset.cursor = data.cursor || "";
+      button.hidden = !data.cursor;
+    } catch (error) {
+      window.showToast(error.message, "error");
+    } finally {
+      window.setButtonLoading(button, false);
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-review-form]").forEach(bindReviewForm);
+  document.querySelectorAll("[data-review-more]").forEach(bindReviewMore);
+});

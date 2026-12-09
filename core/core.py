@@ -47,6 +47,10 @@ def is_https_request():
 
 
 def init_app(app):
+    from core.reviews import register_reviews
+
+    register_reviews(app)
+
     @app.context_processor
     def inject_installed_modes():
         return {"installed_modes": frozenset(app.blueprints), "site_url": site_url()}

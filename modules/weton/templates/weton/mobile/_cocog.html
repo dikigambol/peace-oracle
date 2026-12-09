@@ -27,8 +27,8 @@
         <p class="wt-eyebrow">{{ title }}</p>
         <h2 class="wt-m-question">Kapan {{ 'kamu' if side == 'a' else 'dia' }} lahir?</h2>
         {{ name_field("m-" ~ side ~ "-nama", title, " wt-input-lg") }}
-        {{ mobile_date("m-" ~ side ~ "-tanggal") }}
-        {{ mobile_time_city("m-" ~ side) }}
+        {{ mobile_date("m-" ~ side ~ "-tanggal", me=(side == "a")) }}
+        {{ mobile_time_city("m-" ~ side, me=(side == "a")) }}
       </div>
       {% endfor %}
 

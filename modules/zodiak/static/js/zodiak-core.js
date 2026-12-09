@@ -179,5 +179,50 @@
     fillList: fillList,
   };
 
+  const SIGN_STARTS = [
+    [1, 20, "aquarius"],
+    [2, 19, "pisces"],
+    [3, 21, "aries"],
+    [4, 20, "taurus"],
+    [5, 21, "gemini"],
+    [6, 21, "cancer"],
+    [7, 23, "leo"],
+    [8, 23, "virgo"],
+    [9, 23, "libra"],
+    [10, 23, "scorpio"],
+    [11, 22, "sagittarius"],
+    [12, 22, "capricorn"],
+  ];
+
+  function signFromDate(iso) {
+    const parts = iso.split("-").map(Number);
+    let sign = "capricorn";
+    SIGN_STARTS.forEach(([month, day, key]) => {
+      if (parts[1] > month || (parts[1] === month && parts[2] >= day)) sign = key;
+    });
+    return sign;
+  }
+
+  function markMySign() {
+    const me = window.PeaceMe ? window.PeaceMe.get() : {};
+    if (!me.date) return;
+    const sign = signFromDate(me.date);
+    document.querySelectorAll('.sigil-btn[data-sign="' + sign + '"]:not(.is-mine)').forEach((button) => {
+      button.classList.add("is-mine");
+      const badge = document.createElement("span");
+      badge.className = "zd-mine-badge";
+      badge.textContent = "Zodiakmu";
+      button.appendChild(badge);
+    });
+    const select = document.getElementById("sign-one-select-large");
+    if (select && !select.value && select.querySelector('option[value="' + sign + '"]')) {
+      select.value = sign;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  window.Zodiak.signFromDate = signFromDate;
+
   document.addEventListener("DOMContentLoaded", setupLogo);
+  document.addEventListener("DOMContentLoaded", markMySign);
 })();

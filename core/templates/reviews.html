@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Ulasan Pengunjung - Peace Oracle{% endblock %}
+{% block description %}Baca ulasan pengunjung Peace Oracle dan bagikan pengalamanmu memakai ramalan zodiak, shio, weton, dan tarot.{% endblock %}
+{% block body_class %}co-reviews-page{% endblock %}
+{% macro stars(value) %}
+  <span class="co-stars" aria-hidden="true">{% for i in range(1, 6) %}<i class="{{ 'fa-solid' if i <= value else 'fa-regular' }} fa-star"></i>{% endfor %}</span>
+{% endmacro %}
+{% block content %}
+{% set summary_data = review_summary|default({'average': 0, 'count': 0}, true) %}
+{% set page_data = reviews|default({'items': [], 'cursor': none}, true) %}
+<div class="co-page co-reviews">
+  <header class="co-reviews-head">
+    <a href="/" class="co-reviews-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke beranda</a>
+    <h1>Ulasan Pengunjung</h1>
+    <p class="co-reviews-summary" data-review-summary>
+      <span class="co-stars-wrap" data-review-avg-stars{% if not summary_data.count %} hidden{% endif %}>{{ stars(summary_data.average|round|int) }}</span>
+      <span data-review-summary-text>{% if summary_data.count %}{{ '%.1f'|format(summary_data.average)|replace('.', ',') }} dari 5 · {{ summary_data.count }} ulasan{% else %}Belum ada ulasan. Jadilah yang pertama!{% endif %}</span>
+    </p>
+  </header>
+  <div class="co-reviews-body">
+    <form class="co-review-form" data-review-form novalidate>
+      <h2 class="co-review-form-title">Tulis ulasan</h2>
+      <fieldset class="co-star-picker">
+        <legend class="co-review-label">Beri bintang</legend>
+        <div class="co-star-options">
+          {% for i in range(1, 6) %}
+          <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}">
+          <label for="rating-{{ i }}" title="{{ i }} bintang"><i class="fa-solid fa-star" aria-hidden="true"></i><span class="co-sr">{{ i }} bintang</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <label class="co-review-field" for="review-name">
+        <span class="co-review-label">Nama <small>opsional</small></span>
+        <input type="text" id="review-name" name="name" maxlength="40" autocomplete="nickname" placeholder="Anonim">
+      </label>
+      <label class="co-review-field" for="review-text">
+        <span class="co-review-label">Ulasanmu</span>
+        <textarea id="review-text" name="text" maxlength="500" rows="5" placeholder="Ceritakan pengalamanmu memakai Peace Oracle"></textarea>
+        <span class="co-review-count" data-review-count>0/500</span>
+      </label>
+      <button type="submit" class="co-review-submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Kirim ulasan</button>
+    </form>
+    <section class="co-review-feed" aria-label="Daftar ulasan">
+      <p class="co-review-empty" data-review-empty{% if page_data['items'] %} hidden{% endif %}>Ulasan pertama akan tampil di sini.</p>
+      <ul class="co-review-list" data-review-list>
+        {% for item in page_data['items'] %}
+        <li class="co-review-item">
+          <div class="co-review-meta">
+            <strong>{{ item.name or 'Anonim' }}</strong>
+            {{ stars(item.rating) }}
+            <span class="co-sr">{{ item.rating }} dari 5 bintang</span>
+          </div>
+          <p>{{ item.text }}</p>
+          <time>{{ item.date }}</time>
+        </li>
+        {% endfor %}
+      </ul>
+      <button type="button" class="co-review-more" data-review-more data-cursor="{{ page_data.cursor or '' }}"{% if not page_data.cursor %} hidden{% endif %}>Muat lagi</button>
+    </section>
+  </div>
+</div>
+{% endblock %}

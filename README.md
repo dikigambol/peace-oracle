@@ -56,7 +56,7 @@ Di halaman utama terdapat tombol mengambang untuk berpindah mode serta beberapa 
 
 ## Arsitektur
 
-Setiap sistem ramalan merupakan Flask Blueprint tersendiri di `modules/` yang hanya bergantung pada `core/` sehingga satu modul dapat dilepas tanpa merusak modul lainnya. Seluruh perhitungan dilakukan di *server* dengan data dan rumus sendiri, sedangkan AI melalui OpenRouter hanya merangkai narasi pada Zodiak, Tarot, dan Shio. Firestore menyimpan kuota AI, ruang kuis, dan percakapan Tarot. Apabila basis data tidak tersedia, kuota dialihkan ke memori, sedangkan ruang kuis dan percakapan dinonaktifkan sementara.
+Setiap sistem ramalan merupakan Flask Blueprint tersendiri di `modules/` yang hanya bergantung pada `core/` sehingga satu modul dapat dilepas tanpa merusak modul lainnya. Seluruh perhitungan dilakukan di *server* dengan data dan rumus sendiri, sedangkan AI melalui OpenRouter hanya merangkai narasi pada Zodiak, Tarot, dan Shio. Firestore menyimpan kuota AI, ruang kuis, percakapan Tarot, dan ulasan pengunjung. Apabila basis data tidak tersedia, kuota dialihkan ke memori, sedangkan ruang kuis, percakapan, dan ulasan dinonaktifkan sementara.
 
 ## Setup Lokal
 

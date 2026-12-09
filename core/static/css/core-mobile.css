@@ -210,3 +210,48 @@
   font-size: 0.75rem;
   text-align: center;
 }
+
+.co-m-review-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: 8px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+.co-m-review-btn:active {
+  transform: scale(0.94);
+}
+
+.co-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: auto;
+  margin: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 84px);
+  padding: 22px 18px;
+}
+
+.co-reviews-head h1 {
+  font-size: 1.45rem;
+}
+
+.co-reviews-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.co-reviews .co-review-submit {
+  align-self: stretch;
+  justify-content: center;
+}
+
+.co-reviews .co-review-more {
+  align-self: stretch;
+  min-height: 44px;
+}

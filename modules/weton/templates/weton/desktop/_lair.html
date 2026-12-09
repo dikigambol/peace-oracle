@@ -6,16 +6,16 @@
       <h2 class="wt-card-title">Data lahir</h2>
       <label class="wt-field" for="d-tanggal">
         <span class="wt-label">Tanggal lahir</span>
-        <input class="wt-input" id="d-tanggal" placeholder="Pilih tanggal" readonly autocomplete="off"
+        <input class="wt-input" id="d-tanggal" data-me="birth-date" placeholder="Pilih tanggal" readonly autocomplete="off"
                data-min="{{ first_date }}" data-max="{{ last_date }}" />
       </label>
       <label class="wt-field" for="d-jam">
         <span class="wt-label">Jam lahir <em class="wt-optional">opsional</em></span>
-        <input class="wt-input" id="d-jam" type="time" />
+        <input class="wt-input" id="d-jam" data-me="birth-time" type="time" />
       </label>
       <label class="wt-field" for="d-kota">
         <span class="wt-label">Kota lahir <em class="wt-optional">opsional</em></span>
-        <input class="wt-input" id="d-kota" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off" />
+        <input class="wt-input" id="d-kota" data-me="birth-city" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off" />
       </label>
       <p class="wt-hint">Hari Jawa berganti saat maghrib. Jam dan kota dipakai untuk menghitung waktu matahari terbenam di tempat lahirmu.</p>
       <button class="wt-btn wt-btn-primary wt-btn-block" id="d-submit" type="submit">Baca wetonku</button>

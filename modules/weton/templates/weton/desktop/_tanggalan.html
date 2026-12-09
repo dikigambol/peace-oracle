@@ -39,8 +39,8 @@
       <form class="wt-card wt-d-wetonan" id="d-wetonan-form" novalidate>
         <h2 class="wt-card-title">Tandai wetonanmu</h2>
         <p class="wt-hint">Isi tanggal lahirmu, nanti hari dengan weton yang sama ditandai di kalender.</p>
-        {{ desktop_date("d-lahir-tanggal") }}
-        {{ desktop_time_city("d-lahir") }}
+        {{ desktop_date("d-lahir-tanggal", me=True) }}
+        {{ desktop_time_city("d-lahir", me=True) }}
         <div class="wt-d-wetonan-actions">
           <button class="wt-btn wt-btn-primary" id="d-wetonan-submit" type="submit">Tandai</button>
           <button class="wt-btn wt-btn-ghost" id="d-wetonan-clear" type="button" hidden>Hapus tanda</button>

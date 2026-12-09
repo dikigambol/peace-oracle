@@ -13,7 +13,7 @@
         <h2 class="wt-m-question">Kapan kamu lahir?</h2>
         <p class="wt-m-help">Tanggal Masehi sesuai akta. Kalender Jawanya kami hitung otomatis.</p>
         <label class="wt-sr-only" for="m-tanggal">Tanggal lahir</label>
-        <input class="wt-input wt-input-lg" id="m-tanggal" type="date" min="{{ first_date }}" max="{{ last_date }}" />
+        <input class="wt-input wt-input-lg" id="m-tanggal" data-me="birth-date" type="date" min="{{ first_date }}" max="{{ last_date }}" />
       </div>
 
       <div class="wt-m-step" data-step="2" hidden>
@@ -21,7 +21,7 @@
         <h2 class="wt-m-question">Jam berapa kamu lahir?</h2>
         <p class="wt-m-help">Hari Jawa berganti saat maghrib. Kalau lahir malam, jam ini bisa mengubah wetonmu.</p>
         <label class="wt-sr-only" for="m-jam">Jam lahir</label>
-        <input class="wt-input wt-input-lg" id="m-jam" type="time" />
+        <input class="wt-input wt-input-lg" id="m-jam" data-me="birth-time" type="time" />
       </div>
 
       <div class="wt-m-step" data-step="3" hidden>
@@ -29,7 +29,7 @@
         <h2 class="wt-m-question">Di kota mana?</h2>
         <p class="wt-m-help">Dipakai untuk menghitung waktu matahari terbenam. Kalau kosong, kami pakai Jakarta.</p>
         <label class="wt-sr-only" for="m-kota">Kota lahir</label>
-        <input class="wt-input wt-input-lg" id="m-kota" list="wt-city-options" placeholder="Ketik nama kota" autocomplete="off" />
+        <input class="wt-input wt-input-lg" id="m-kota" data-me="birth-city" list="wt-city-options" placeholder="Ketik nama kota" autocomplete="off" />
       </div>
 
       <p class="wt-error" id="m-error" role="alert" hidden></p>

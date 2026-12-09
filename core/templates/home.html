@@ -21,6 +21,9 @@
   </a>
   {% endfor %}
 {% endmacro %}
+{% set review_info = review_summary|default({'average': 0, 'count': 0}, true) %}
+{% set review_label = ('%.1f'|format(review_info.average)|replace('.', ',') ~ ' · Ulasan') if review_info.count else 'Beri ulasan' %}
+{% set review_aria = ('Ulasan pengunjung, rata-rata ' ~ ('%.1f'|format(review_info.average)|replace('.', ',')) ~ ' dari 5') if review_info.count else 'Beri ulasan untuk Peace Oracle' %}
 {% macro footer() %}
   <p class="co-footer-text">
     Diciptakan dari kegabutan tingkat kosmis oleh orang-orang di
@@ -42,6 +45,7 @@
     </div>
     <div class="co-d-footer">
       {{ footer() }}
+      <a href="/ulasan" class="co-review-link" aria-label="{{ review_aria }}"><i class="fa-solid fa-star" aria-hidden="true"></i><span aria-hidden="true">{{ review_label }}</span></a>
     </div>
   </div>
 </div>
@@ -49,6 +53,7 @@
   <div class="co-page co-m-home">
     <header class="co-m-appbar">
       <h1>Peace Oracle</h1>
+      <a href="/ulasan" class="co-review-link co-m-review-btn" aria-label="{{ review_aria }}"><i class="fa-solid fa-star" aria-hidden="true"></i></a>
     </header>
     <main class="co-m-main">
       <p class="co-m-lead">Empat cara membaca nasib, satu tempat. Mau mulai dari mana?</p>

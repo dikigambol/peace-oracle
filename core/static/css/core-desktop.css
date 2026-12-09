@@ -132,3 +132,56 @@
   box-shadow: 0 5px 20px rgba(var(--sky-gold-rgb), 0.2);
   transform: translateY(-3px);
 }
+
+.co-d-footer {
+  align-items: center;
+  gap: 12px;
+}
+
+.co-d-footer .co-review-link {
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 0.95rem;
+}
+
+.co-d-footer .co-review-link:hover {
+  border-color: rgba(var(--sky-gold-rgb), 0.7);
+  box-shadow: 0 5px 20px rgba(var(--sky-gold-rgb), 0.2);
+  transform: translateY(-3px);
+}
+
+.co-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  max-width: 1120px;
+  margin: 48px auto;
+  padding: 34px 36px 38px;
+  animation: fadeInUp 0.8s ease-out both;
+}
+
+.co-reviews-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.co-reviews-head h1 {
+  font-size: 2.2rem;
+}
+
+.co-reviews-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 34px;
+  align-items: start;
+}
+
+.co-reviews-body .co-review-form {
+  position: sticky;
+  top: 24px;
+}
+
+.co-review-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

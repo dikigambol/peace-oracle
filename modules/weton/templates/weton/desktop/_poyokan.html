@@ -4,8 +4,8 @@
   <div class="wt-d-body">
     <form class="wt-card wt-d-form" id="d-roast-form" novalidate>
       <h2 class="wt-card-title">Weton kamu</h2>
-      {{ desktop_date("d-a-tanggal") }}
-      {{ desktop_time_city("d-a") }}
+      {{ desktop_date("d-a-tanggal", me=True) }}
+      {{ desktop_time_city("d-a", me=True) }}
 
       <label class="wt-toggle" for="d-duo">
         <input type="checkbox" id="d-duo" />

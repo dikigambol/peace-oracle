@@ -6,8 +6,8 @@
       <p class="wt-eyebrow">Roasting Weton</p>
       <h2 class="wt-m-question" id="m-roast-question">Kapan kamu lahir?</h2>
       <p class="wt-m-help">Primbon bakal membaca wetonmu, lalu kami ubah jadi sindiran yang lucu tapi tetap sopan.</p>
-      {{ mobile_date("m-a-tanggal") }}
-      {{ mobile_time_city("m-a") }}
+      {{ mobile_date("m-a-tanggal", me=True) }}
+      {{ mobile_time_city("m-a", me=True) }}
 
       <label class="wt-toggle wt-m-toggle" for="m-duo">
         <input type="checkbox" id="m-duo" />

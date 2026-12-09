@@ -37,7 +37,7 @@
         </label>
         <label class="sh-field" for="d-room-birth">
           <span class="sh-label">Tanggal lahirmu</span>
-          <input class="sh-input" id="d-room-birth" placeholder="Pilih tanggal" readonly autocomplete="off" />
+          <input class="sh-input" id="d-room-birth" data-me="birth-date" placeholder="Pilih tanggal" readonly autocomplete="off" />
         </label>
         <p class="sh-hint">Tanggal lahir hanya dipakai untuk menghitung shio dan tidak ditampilkan ke peserta lain.</p>
         <button type="submit" class="sh-btn sh-btn-primary sh-btn-block" id="d-room-join-submit">Gabung</button>
@@ -121,7 +121,7 @@
           </label>
           <label class="sh-field" for="d-quiz-birth">
             <span class="sh-label">Tanggal lahirmu</span>
-            <input class="sh-input" id="d-quiz-birth" placeholder="Pilih tanggal" readonly autocomplete="off" />
+            <input class="sh-input" id="d-quiz-birth" data-me="birth-date" placeholder="Pilih tanggal" readonly autocomplete="off" />
           </label>
         </div>
         {{ quiz_options() }}

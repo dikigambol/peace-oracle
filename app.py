@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 import sys
@@ -16,8 +17,9 @@ from dotenv import load_dotenv
 load_dotenv()
 from xml.sax.saxutils import escape
 
-from flask import Flask, render_template
+from flask import Flask, render_template, url_for
 from core.core import init_app, site_url
+from core.reviews import review_summary
 from modules.zodiak.routes import zodiak_bp
 from modules.shio.routes import shio_bp
 from modules.weton.routes import weton_bp
@@ -38,7 +40,7 @@ init_app(app)
 
 @app.route("/")
 def home():
-    return render_template("home.html")
+    return render_template("home.html", review_summary=review_summary())
 
 @app.route('/.well-known/<path:filename>')
 def well_known_trap(filename):
@@ -67,7 +69,50 @@ def robots_txt():
     )
     return message, 200, {'Content-Type': 'text/plain; charset=utf-8'}
 
-SITEMAP_EXCLUDED = ('/api/', '/.well-known/', '/robots.txt', '/sitemap.xml')
+APP_COLOR = "#0a0a1a"
+APP_SHORTCUTS = (
+    ("zodiak", "zodiak.home", "Zodiak"),
+    ("shio", "shio.shio_index", "Shio"),
+    ("weton", "weton.weton_index", "Weton"),
+    ("tarot", "tarot.tarot_index", "Tarot"),
+)
+
+@app.route('/manifest.webmanifest')
+def web_manifest():
+    def icon(name, size, purpose="any"):
+        return {
+            "src": url_for('static', filename=f'images/{name}'),
+            "sizes": f"{size}x{size}",
+            "type": "image/png",
+            "purpose": purpose,
+        }
+
+    manifest = {
+        "id": "/",
+        "name": "Peace Oracle",
+        "short_name": "Peace Oracle",
+        "description": "Ramalan zodiak, shio, weton, dan tarot dalam satu tempat.",
+        "lang": "id",
+        "dir": "ltr",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": APP_COLOR,
+        "theme_color": APP_COLOR,
+        "icons": [
+            icon("icon-192.png", 192),
+            icon("icon-512.png", 512),
+            icon("icon-maskable-512.png", 512, "maskable"),
+        ],
+        "shortcuts": [
+            {"name": label, "url": url_for(endpoint)}
+            for key, endpoint, label in APP_SHORTCUTS
+            if key in app.blueprints
+        ],
+    }
+    return app.response_class(json.dumps(manifest, ensure_ascii=False), mimetype='application/manifest+json')
+
+SITEMAP_EXCLUDED = ('/api/', '/.well-known/', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest')
 
 def sitemap_paths():
     for rule in app.url_map.iter_rules():

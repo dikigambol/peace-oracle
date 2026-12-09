@@ -74,44 +74,44 @@
 </label>
 {% endmacro %}
 
-{% macro desktop_date(id, label="Tanggal lahir") %}
+{% macro desktop_date(id, label="Tanggal lahir", me=False) %}
 <label class="wt-field" for="{{ id }}">
   <span class="wt-label">{{ label }}</span>
   <input class="wt-input" id="{{ id }}" placeholder="Pilih tanggal" readonly autocomplete="off"
-         data-min="{{ first_date }}" data-max="{{ last_date }}" />
+         data-min="{{ first_date }}" data-max="{{ last_date }}"{% if me %} data-me="birth-date"{% endif %} />
 </label>
 {% endmacro %}
 
-{% macro desktop_time_city(prefix, suffix="") %}
+{% macro desktop_time_city(prefix, suffix="", me=False) %}
 <div class="wt-d-person-row">
   <label class="wt-field" for="{{ prefix }}-jam">
     <span class="wt-label">Jam{{ suffix }} <em class="wt-optional">opsional</em></span>
-    <input class="wt-input" id="{{ prefix }}-jam" type="time" />
+    <input class="wt-input" id="{{ prefix }}-jam" type="time"{% if me %} data-me="birth-time"{% endif %} />
   </label>
   <label class="wt-field" for="{{ prefix }}-kota">
     <span class="wt-label">Kota{{ suffix }} <em class="wt-optional">opsional</em></span>
-    <input class="wt-input" id="{{ prefix }}-kota" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off" />
+    <input class="wt-input" id="{{ prefix }}-kota" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off"{% if me %} data-me="birth-city"{% endif %} />
   </label>
 </div>
 {% endmacro %}
 
-{% macro mobile_date(id, label="Tanggal lahir") %}
+{% macro mobile_date(id, label="Tanggal lahir", me=False) %}
 <label class="wt-field" for="{{ id }}">
   <span class="wt-label">{{ label }}</span>
-  <input class="wt-input wt-input-lg" id="{{ id }}" type="date" min="{{ first_date }}" max="{{ last_date }}" />
+  <input class="wt-input wt-input-lg" id="{{ id }}" type="date" min="{{ first_date }}" max="{{ last_date }}"{% if me %} data-me="birth-date"{% endif %} />
 </label>
 {% endmacro %}
 
-{% macro mobile_time_city(prefix, summary="Jam &amp; kota lahir") %}
+{% macro mobile_time_city(prefix, summary="Jam &amp; kota lahir", me=False) %}
 <details class="wt-m-more">
   <summary>{{ summary|safe }} <em class="wt-optional">opsional</em></summary>
   <label class="wt-field" for="{{ prefix }}-jam">
     <span class="wt-label">Jam lahir</span>
-    <input class="wt-input wt-input-lg" id="{{ prefix }}-jam" type="time" />
+    <input class="wt-input wt-input-lg" id="{{ prefix }}-jam" type="time"{% if me %} data-me="birth-time"{% endif %} />
   </label>
   <label class="wt-field" for="{{ prefix }}-kota">
     <span class="wt-label">Kota lahir</span>
-    <input class="wt-input wt-input-lg" id="{{ prefix }}-kota" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off" />
+    <input class="wt-input wt-input-lg" id="{{ prefix }}-kota" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off"{% if me %} data-me="birth-city"{% endif %} />
   </label>
 </details>
 {% endmacro %}

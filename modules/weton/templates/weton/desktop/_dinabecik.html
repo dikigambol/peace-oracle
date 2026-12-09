@@ -20,8 +20,8 @@
       <fieldset class="wt-d-duo-fields" id="d-dina-person">
         <legend class="wt-label">Weton lahirmu <em class="wt-optional">opsional</em></legend>
         <p class="wt-hint">Dipakai untuk petung Pancasuda: neptu wetonmu ditambah neptu hari, lalu dibagi 5.</p>
-        {{ desktop_date("d-a-tanggal") }}
-        {{ desktop_time_city("d-a") }}
+        {{ desktop_date("d-a-tanggal", me=True) }}
+        {{ desktop_time_city("d-a", me=True) }}
       </fieldset>
 
       <button class="wt-btn wt-btn-primary wt-btn-block" id="d-dina-submit" type="submit">

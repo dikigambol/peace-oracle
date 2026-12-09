@@ -25,15 +25,15 @@
       <p class="wt-hint">Hari dengan weton yang sama dengan weton lahirmu akan ditandai di strip tanggal.</p>
       <label class="wt-field" for="m-lahir-tanggal">
         <span class="wt-label">Tanggal lahir</span>
-        <input class="wt-input wt-input-lg" id="m-lahir-tanggal" type="date" min="{{ first_date }}" max="{{ last_date }}" />
+        <input class="wt-input wt-input-lg" id="m-lahir-tanggal" data-me="birth-date" type="date" min="{{ first_date }}" max="{{ last_date }}" />
       </label>
       <label class="wt-field" for="m-lahir-jam">
         <span class="wt-label">Jam lahir <em class="wt-optional">opsional</em></span>
-        <input class="wt-input wt-input-lg" id="m-lahir-jam" type="time" />
+        <input class="wt-input wt-input-lg" id="m-lahir-jam" data-me="birth-time" type="time" />
       </label>
       <label class="wt-field" for="m-lahir-kota">
         <span class="wt-label">Kota lahir <em class="wt-optional">opsional</em></span>
-        <input class="wt-input wt-input-lg" id="m-lahir-kota" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off" />
+        <input class="wt-input wt-input-lg" id="m-lahir-kota" data-me="birth-city" list="wt-city-options" placeholder="Default: Jakarta" autocomplete="off" />
       </label>
       <div class="wt-m-result-actions">
         <button class="wt-btn wt-btn-ghost" id="m-wetonan-clear" type="button">Hapus tanda</button>

@@ -10,7 +10,7 @@
         <p class="sh-m-help">Aliran {{ school }}. Tanggal dan jenis kelamin wajib diisi.</p>
         <label class="sh-field" for="m-destiny-date">
           <span class="sh-label">Tanggal lahir</span>
-          <input class="sh-input" id="m-destiny-date" type="date" />
+          <input class="sh-input" id="m-destiny-date" data-me="birth-date" type="date" />
         </label>
         <p class="sh-label">Jenis kelamin</p>
         {{ gender_buttons("destiny") }}
@@ -22,7 +22,7 @@
         <p class="sh-m-help">Pakai jam dinding di kota lahir (WIB, WITA, atau WIT). Boleh dikosongkan, bacaan tetap jalan dengan tiga pilar.</p>
         <label class="sh-field" for="m-destiny-time">
           <span class="sh-label">Jam lahir</span>
-          <input class="sh-input" id="m-destiny-time" type="time" />
+          <input class="sh-input" id="m-destiny-time" data-me="birth-time" type="time" />
         </label>
       </div>
 
@@ -32,7 +32,7 @@
         <p class="sh-m-help">Dipakai untuk zona waktu dan koreksi waktu matahari sejati. Kalau kosong, kami pakai Jakarta.</p>
         <label class="sh-field" for="m-destiny-city">
           <span class="sh-label">Kota lahir</span>
-          <input class="sh-input" id="m-destiny-city" list="sh-destiny-cities" placeholder="Default: Jakarta" autocomplete="off" />
+          <input class="sh-input" id="m-destiny-city" data-me="birth-city" list="sh-destiny-cities" placeholder="Default: Jakarta" autocomplete="off" />
         </label>
       </div>
 
