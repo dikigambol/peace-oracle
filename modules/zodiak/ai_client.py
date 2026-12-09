@@ -23,23 +23,6 @@ def get_openrouter_api_key():
         val = os.getenv(key_name)
         if val:
             return val.strip()
-    env_paths = [
-        os.path.join(os.path.dirname(__file__), "..", "..", ".env"),
-        os.path.join(os.getcwd(), ".env"),
-        ".env",
-    ]
-    for env_path in env_paths:
-        if os.path.exists(env_path):
-            try:
-                with open(env_path, "r", encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
-                        if "=" in line and not line.startswith("#"):
-                            k, v = line.split("=", 1)
-                            if "openrouter" in k.lower():
-                                return v.strip()
-            except Exception:
-                pass
     return None
 
 

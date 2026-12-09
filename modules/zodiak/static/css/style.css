@@ -303,14 +303,6 @@ body {
   transition: all 0.25s ease;
 }
 
-.sigil-dates {
-  font-family: var(--font-manuscript);
-  font-size: 0.76rem;
-  color: var(--gold-dim);
-  font-style: normal;
-  display: none; /* Keep clean on ribbon */
-}
-
 /* Hover & Active States for Seals */
 .sigil-btn:hover,
 .zodiac-card:hover {
@@ -410,8 +402,6 @@ body {
 
 /* The Grand Codex Spread */
 .panel,
-.glass-panel,
-.gothic-grimoire-card,
 .grimoire-folio {
   background: var(--bg-codex);
   border: 2px solid var(--border-filigree);
@@ -460,8 +450,7 @@ body {
 }
 
 /* Codex Titles & Descriptions */
-.gothic-panel-title,
-.section-title {
+.gothic-panel-title {
   font-family: var(--font-gothic-title);
   font-size: 2.2rem;
   letter-spacing: 0.1em;
@@ -471,8 +460,7 @@ body {
   text-shadow: 0 0 20px rgba(223, 190, 118, 0.3);
 }
 
-.gothic-panel-desc,
-.compatibility-desc {
+.gothic-panel-desc {
   font-family: var(--font-manuscript);
   font-size: 1.12rem;
   color: var(--ink-muted);
@@ -1227,8 +1215,7 @@ hr.separator::after,
   background: rgba(8, 6, 12, 0.6);
 }
 
-.bullet-title,
-.gothic-block-title {
+.bullet-title {
   font-family: var(--font-epigraphy);
   font-size: 0.88rem;
   letter-spacing: 0.16em;
@@ -1977,14 +1964,6 @@ hr.separator::after,
    VIII. ROASTING (ROASTING.HTML) — IUDICIUM ANIMAIS (PENGADILAN JIWA)
    ========================================================================== */
 
-.roasting-altar-box {
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  border: 1px solid var(--border-dark);
-  background: rgba(8, 6, 12, 0.6);
-  margin-bottom: 2.5rem;
-}
-
 .roasting-dice-btn {
   display: inline-flex;
   align-items: center;
@@ -2427,8 +2406,6 @@ hr.separator::after,
 
   /* 3. Codex Folios & Cards Padding */
   .panel,
-  .glass-panel,
-  .gothic-grimoire-card,
   .grimoire-folio {
     padding: 1.5rem 1rem;
     outline-offset: -4px;
@@ -2454,15 +2431,13 @@ hr.separator::after,
     padding: 0.25rem 0.9rem;
   }
 
-  .gothic-panel-title,
-  .section-title {
+  .gothic-panel-title {
     font-size: 1.45rem;
     letter-spacing: 0.06em;
     line-height: 1.3;
   }
 
-  .gothic-panel-desc,
-  .compatibility-desc {
+  .gothic-panel-desc {
     font-size: 0.9rem;
     line-height: 1.6;
     margin-bottom: 1.25rem;
@@ -2765,8 +2740,7 @@ hr.separator::after,
     padding: 1.1rem 0.85rem;
   }
 
-  .bullet-title,
-  .gothic-block-title {
+  .bullet-title {
     font-size: 0.82rem;
     letter-spacing: 0.12em;
     margin-bottom: 0.75rem;
@@ -3156,8 +3130,7 @@ hr.separator::after,
     font-size: 0.68rem;
   }
 
-  .gothic-panel-title,
-  .section-title {
+  .gothic-panel-title {
     font-size: 1.25rem;
   }
 
@@ -3170,3 +3143,95 @@ hr.separator::after,
   }
 }
 
+
+.zd-birth-input {
+  color-scheme: dark;
+  cursor: text;
+}
+
+.zd-big-three {
+  margin-top: 1.25rem;
+}
+
+.zd-chart-note {
+  font-family: var(--font-manuscript);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  text-align: center;
+  margin: 0.75rem 0 0;
+}
+
+.zd-chart-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  font-family: var(--font-manuscript);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-parchment);
+}
+
+.zd-chart-list li {
+  position: relative;
+  padding-left: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.zd-chart-list li::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  font-size: 0.65rem;
+  color: var(--gold-antique);
+}
+
+.zd-personal .cosmic-context-panel {
+  margin-top: 1.5rem;
+}
+
+.zd-sky-label {
+  display: block;
+  margin-top: 1.25rem;
+  font-family: var(--font-epigraphy);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+}
+
+.zd-synastry {
+  margin-top: 1.25rem;
+  border: 1px solid var(--border-dark);
+  background: rgba(8, 6, 12, 0.6);
+}
+
+.zd-synastry summary {
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-epigraphy);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+}
+
+.zd-synastry-body {
+  display: grid;
+  gap: 1rem;
+  padding: 0 1rem 1rem;
+}
+
+.zd-synastry-person {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.zd-synastry-note {
+  font-family: var(--font-manuscript);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 0;
+}

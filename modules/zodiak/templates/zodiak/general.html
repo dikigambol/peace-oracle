@@ -1,90 +1,12 @@
-{% extends 'base.html' %}
-{% block backdrop %}{% endblock %}
-{% block backdrop_js %}{% endblock %}
+{% extends 'zodiak/_base.html' %}
+{% import 'zodiak/_macros.html' as zd %}
+{% set sigil = "🜂" %}
+{% set subtitle = "Profil Karakter & Sifat Lengkap Zodiak" %}
 {% block title %}Sifat dan Karakter Zodiak - Peace Oracle{% endblock %}
 {% block description %}Kenali sifat, kebiasaan, ciri fisik, hewan soulmate, sampai selera makan dan dekorasi tiap zodiak dari Aries sampai Pisces.{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('zodiak.static', filename='css/style.css') }}?v=gothic-v3">
-{% endblock %}
-
-{% block content %}
-<div class="stars-bg"></div>
-
-<!-- Grand Header -->
-<header class="app-header">
-  <div class="header-container">
-    <div class="gothic-brand">
-      <span class="gothic-sigil-mark">🜂</span>
-      <h1 class="logo-title">ZODIAK ORACLE</h1>
-      <span class="gothic-subtitle">Profil Karakter &amp; Sifat Lengkap Zodiak</span>
-    </div>
-  </div>
-  <nav class="app-nav">
-    <a href="{{ url_for('zodiak.home') }}" class="nav-item"><span class="nav-sigil">I</span> Ramalan Harian</a>
-    <a href="{{ url_for('zodiak.compatibility_page') }}" class="nav-item"><span class="nav-sigil">II</span> Kecocokan Pasangan</a>
-    <a href="{{ url_for('zodiak.general_page') }}" class="nav-item active"><span class="nav-sigil">III</span> Karakter &amp; Sifat</a>
-    <a href="{{ url_for('zodiak.roasting_page') }}" class="nav-item"><span class="nav-sigil">IV</span> Roasting Zodiak</a>
-  </nav>
-</header>
-
-<main class="main-content">
+{% block zodiak_content %}
   <!-- Astrological Dial Strip -->
-  <div class="gothic-sigil-strip-wrapper" id="zodiac-grid">
-    <div class="strip-label-banner">
-      <span class="strip-label-text">Pilih Zodiak Anda</span>
-    </div>
-    <div class="gothic-sigil-strip">
-      <button type="button" class="sigil-btn zodiac-card" data-sign="aries" title="Aries">
-        <span class="sigil-glyph" data-zodiac-icon="aries" data-icon-size="28"></span>
-        <span class="sigil-name">Aries</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="taurus" title="Taurus">
-        <span class="sigil-glyph" data-zodiac-icon="taurus" data-icon-size="28"></span>
-        <span class="sigil-name">Taurus</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="gemini" title="Gemini">
-        <span class="sigil-glyph" data-zodiac-icon="gemini" data-icon-size="28"></span>
-        <span class="sigil-name">Gemini</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="cancer" title="Cancer">
-        <span class="sigil-glyph" data-zodiac-icon="cancer" data-icon-size="28"></span>
-        <span class="sigil-name">Cancer</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="leo" title="Leo">
-        <span class="sigil-glyph" data-zodiac-icon="leo" data-icon-size="28"></span>
-        <span class="sigil-name">Leo</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="virgo" title="Virgo">
-        <span class="sigil-glyph" data-zodiac-icon="virgo" data-icon-size="28"></span>
-        <span class="sigil-name">Virgo</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="libra" title="Libra">
-        <span class="sigil-glyph" data-zodiac-icon="libra" data-icon-size="28"></span>
-        <span class="sigil-name">Libra</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="scorpio" title="Scorpio">
-        <span class="sigil-glyph" data-zodiac-icon="scorpio" data-icon-size="28"></span>
-        <span class="sigil-name">Scorpio</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="sagittarius" title="Sagittarius">
-        <span class="sigil-glyph" data-zodiac-icon="sagittarius" data-icon-size="28"></span>
-        <span class="sigil-name">Sagittarius</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="capricorn" title="Capricorn">
-        <span class="sigil-glyph" data-zodiac-icon="capricorn" data-icon-size="28"></span>
-        <span class="sigil-name">Capricorn</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="aquarius" title="Aquarius">
-        <span class="sigil-glyph" data-zodiac-icon="aquarius" data-icon-size="28"></span>
-        <span class="sigil-name">Aquarius</span>
-      </button>
-      <button type="button" class="sigil-btn zodiac-card" data-sign="pisces" title="Pisces">
-        <span class="sigil-glyph" data-zodiac-icon="pisces" data-icon-size="28"></span>
-        <span class="sigil-name">Pisces</span>
-      </button>
-    </div>
-  </div>
+  {{ zd.sign_strip("Pilih Zodiak Anda") }}
 
   <!-- The Reading Folio -->
   <div class="details-panel-container">
@@ -198,16 +120,7 @@
       </div>
     </div>
   </div>
-</main>
-
-<footer class="app-footer">
-  <div class="footer-sigil">✦ 🜂 ✦</div>
-  <p>&copy; 2026 Zodiak Peace. Dibuat dengan penuh keindahan kosmik.</p>
-</footer>
 {% endblock %}
-
-{% block extra_js %}
-<script src="{{ url_for('zodiak.static', filename='js/zodiak-core.js') }}"></script>
-<script src="{{ url_for('zodiak.static', filename='js/zodiac-icons.js') }}"></script>
+{% block zodiak_js %}
 <script src="{{ url_for('zodiak.static', filename='js/general.js') }}"></script>
 {% endblock %}

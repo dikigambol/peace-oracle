@@ -19,6 +19,7 @@ Peace Oracle menghimpun ramalan Zodiak, Shio, Weton, dan Tarot dalam satu aplika
 **Zodiak**
 - Ramalan harian disusun oleh AI melalui OpenRouter dan beralih ke bank ramalan cadangan apabila kuota harian habis.
 - Profil karakter tersedia untuk setiap zodiak.
+- Ramalan personal membaca chart kelahiran (Matahari, Bulan, Ascendant, dan rumah Placidus) dari tanggal, jam, dan kota lahir, lalu mencocokkannya dengan transit planet hari ini. Kecocokan juga bisa dihitung dari sinastri dua chart.
 - Pemeriksaan kecocokan untuk asmara, persahabatan, atau rekan kerja dilengkapi Quiz Room untuk dua orang yang hasilnya diulas oleh AI.
 - Fitur *roasting* dapat dimainkan sendiri atau bersama pasangan, dan hasilnya dapat diacak ulang apabila kurang pedas.
 

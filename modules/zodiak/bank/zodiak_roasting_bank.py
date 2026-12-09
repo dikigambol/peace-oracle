@@ -202,9 +202,9 @@ def get_sun_longitude(moment_utc):
     return math.degrees(float(ephem.Ecliptic(apparent, epoch=epoch).lon)) % 360
 
 
-def determine_zodiac_from_date(birth_date):
-    noon_wib = datetime.datetime(birth_date.year, birth_date.month, birth_date.day, 12)
-    longitude = get_sun_longitude(noon_wib - WIB_OFFSET)
+def determine_zodiac_from_date(birth_date, birth_time=datetime.time(12)):
+    local = datetime.datetime.combine(birth_date, birth_time)
+    longitude = get_sun_longitude(local - WIB_OFFSET)
     return SIGN_ORDER[int(longitude // 30) % 12]
 
 
@@ -224,6 +224,17 @@ ZODIAC_SYMBOLS = {
 }
 AI_ROAST_CACHE = {}
 AI_PAIR_ROAST_CACHE = {}
+
+
+def plain_text(value):
+    if isinstance(value, list):
+        return [plain_text(item) for item in value]
+    if not isinstance(value, str):
+        return value
+    text = " ".join(value.replace("*", "").split())
+    if len(text) > 1 and text[0] in "\"“" and text[-1] in "\"”":
+        text = text[1:-1].strip()
+    return text
 
 
 def get_ai_roast(sign_key, refresh=False):
@@ -258,7 +269,8 @@ Format output HARUS berupa JSON valid persis dengan struktur berikut (tanpa teks
 }} """
     try:
         parsed = ask_openrouter(api_key, "Kamu adalah komika dan pengamat karakter Gen Z Indonesia yang cerdas, humoris, kreatif, dan menghibur. Berikan ulasan roasting zodiak yang sangat unik, bebas mengeksplorasi ide-ide kocak dan relatable ala anak muda, dengan bahasa Indonesia yang sangat natural, santai, mengalir, dan 100% bebas dari unsur SARA atau kata kasar. Kembalikan respons HANYA dalam format JSON valid.", prompt, 0.85)
-        if parsed is not None:
+        if isinstance(parsed, dict):
+            parsed = {key: plain_text(value) for key, value in parsed.items()}
             if all(
                 k in parsed
                 for k in [
@@ -312,7 +324,8 @@ Format output HARUS berupa JSON valid persis dengan struktur berikut (tanpa teks
 }} """
     try:
         parsed = ask_openrouter(api_key, "Kamu adalah komika dan pengamat dinamika hubungan Gen Z Indonesia yang cerdas, humoris, dan menggemaskan. Berikan ulasan roasting hubungan pasangan secara lucu, santai, relatable, penuh candaan hangat tanpa kata kasar, dan 100% bebas dari unsur SARA. Kembalikan respons HANYA dalam format JSON valid.", prompt, 0.8)
-        if parsed is not None:
+        if isinstance(parsed, dict):
+            parsed = {key: plain_text(value) for key, value in parsed.items()}
             if all(k in parsed for k in ["badge", "headline", "desc", "verdict"]):
                 parsed["sign_a_name"] = name_a
                 parsed["sign_b_name"] = name_b

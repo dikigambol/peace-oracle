@@ -2519,7 +2519,6 @@ def build_room_store():
 
 
 MODE_LIMITS = {"pasangan": (2, 2), "kelompok": (3, 8), "tebak": (3, 8)}
-SLOT_LIMITS = (1, 8)
 HOST_SLOT = 1
 
 ROOM_CODE_NAMESPACE = "shio"
@@ -2622,10 +2621,6 @@ def load_json(value, fallback):
         return json.loads(value)
     except Exception:
         return fallback
-
-
-def dump_json(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def normalise_participant(row):

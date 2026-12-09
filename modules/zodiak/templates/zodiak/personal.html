@@ -1,0 +1,124 @@
+{% extends 'zodiak/_base.html' %}
+{% set sigil = "☉" %}
+{% set subtitle = "Chart Kelahiran & Transit Pribadi Hari Ini" %}
+{% block title %}Ramalan Personal dari Chart Kelahiran - Peace Oracle{% endblock %}
+{% block description %}Hitung chart kelahiranmu (Matahari, Bulan, Ascendant, rumah Placidus) dan baca transit planet hari ini ke chart pribadimu.{% endblock %}
+{% block zodiak_content %}
+  <section class="portal-grid gothic-portal-grid zd-personal">
+    <div class="zodiac-selector-container">
+      <form class="grimoire-folio" id="personal-form" novalidate>
+        <div class="grimoire-filigree-corner tl">✦</div>
+        <div class="grimoire-filigree-corner tr">✦</div>
+        <div class="grimoire-filigree-corner bl">✦</div>
+        <div class="grimoire-filigree-corner br">✦</div>
+
+        <div class="grimoire-header-badge">
+          <span class="grimoire-numeral">CHART KELAHIRAN • TRANSIT PRIBADI</span>
+        </div>
+
+        <h2 class="gothic-panel-title">Ramalan Personal</h2>
+        <p class="gothic-panel-desc">
+          Isi tanggal, jam, dan kota lahir. Jam lahir yang tepat membuat Ascendant dan rumah ikut terhitung.
+        </p>
+
+        <div class="gothic-selector-box">
+          <div class="select-wrapper-large">
+            <label for="personal-date" class="gothic-field-label"><span class="sigil-bullet">☉</span> Tanggal Lahir</label>
+            <input type="date" id="personal-date" class="custom-select-large gothic-select zd-birth-input" data-me="birth-date" min="1900-01-01" max="{{ today }}" required />
+          </div>
+          <div class="select-wrapper-large">
+            <label for="personal-time" class="gothic-field-label"><span class="sigil-bullet">☽</span> Jam Lahir (opsional)</label>
+            <input type="time" id="personal-time" class="custom-select-large gothic-select zd-birth-input" data-me="birth-time" />
+          </div>
+          <div class="select-wrapper-large">
+            <label for="personal-city" class="gothic-field-label"><span class="sigil-bullet">🜃</span> Kota Lahir</label>
+            <input type="text" id="personal-city" class="custom-select-large gothic-select zd-birth-input" data-me="birth-city" maxlength="60" placeholder="Default: Jakarta" autocomplete="off" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-calculate gothic-submit-btn" id="personal-submit">
+          Baca Chart Saya <span class="sigil-bullet">✦</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="details-panel-container">
+      <div class="grimoire-folio">
+        <div class="grimoire-filigree-corner tl">✦</div>
+        <div class="grimoire-filigree-corner tr">✦</div>
+        <div class="grimoire-filigree-corner bl">✦</div>
+        <div class="grimoire-filigree-corner br">✦</div>
+
+        <div class="details-instruction gothic-details-empty" id="personal-instruction">
+          <div class="gothic-occult-seal"><span class="seal-glyph">☉ ☽ ↑</span></div>
+          <h3 class="gothic-panel-title">Chart Belum Dihitung</h3>
+          <p class="gothic-panel-desc">Hasil chart kelahiran dan transit hari ini akan muncul di sini.</p>
+        </div>
+
+        <div class="details-loader hidden gothic-details-loader" id="personal-loader">
+          <div class="gothic-rune-spinner">☉</div>
+          <p class="loader-text gothic-loader-text">Menghitung posisi planet saat kamu lahir...</p>
+        </div>
+
+        <div class="details-content hidden" id="personal-content">
+          <div class="grimoire-header-badge">
+            <span class="grimoire-numeral" id="personal-place">CHART KELAHIRAN</span>
+          </div>
+
+          <div class="info-grid zd-big-three">
+            <div class="info-box"><span class="info-label">Matahari</span><div class="info-val" id="personal-sun"></div></div>
+            <div class="info-box"><span class="info-label">Bulan</span><div class="info-val" id="personal-moon"></div></div>
+            <div class="info-box"><span class="info-label">Ascendant</span><div class="info-val" id="personal-asc"></div></div>
+          </div>
+          <p class="zd-chart-note" id="personal-note"></p>
+
+          <p class="manuscript-lead-quote" id="personal-summary"></p>
+
+          <div class="codex-two-columns">
+            <div class="codex-column-left">
+              <h3 class="codex-section-heading"><span class="sigil-bullet">✦</span> Asmara &amp; Hubungan</h3>
+              <p class="gothic-narrative-text" id="personal-love"></p>
+              <h3 class="codex-section-heading"><span class="sigil-bullet">✦</span> Karir &amp; Keuangan</h3>
+              <p class="gothic-narrative-text" id="personal-career"></p>
+              <h3 class="codex-section-heading"><span class="sigil-bullet">✦</span> Kesehatan &amp; Kebugaran</h3>
+              <p class="gothic-narrative-text" id="personal-health"></p>
+
+              <h3 class="codex-section-heading"><span class="sigil-bullet">✦</span> Transit ke Chart-mu Hari Ini</h3>
+              <ul class="zd-chart-list" id="personal-transits"></ul>
+            </div>
+
+            <div class="codex-column-right">
+              <div class="gothic-ratings-box">
+                <h4 class="codex-section-heading"><span class="sigil-bullet">✦</span> Energi Pribadi Hari Ini</h4>
+                {% for key, label in [("love", "Cinta &amp; Asmara"), ("career", "Karir &amp; Kerja"), ("health", "Kesehatan &amp; Vitalitas")] %}
+                <div class="stat-row">
+                  <div class="stat-header">
+                    <span>{{ label | safe }}</span>
+                    <span class="stat-percentage" id="personal-{{ key }}-percent">0%</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar {{ key }}-bar" id="personal-{{ key }}-bar"></div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+
+              <div class="cosmic-context-panel">
+                <h4 class="cosmic-context-title"><span class="sigil-bullet">✦</span> Posisi Planet Saat Lahir</h4>
+                <ul class="zd-chart-list" id="personal-planets"></ul>
+              </div>
+
+              <div class="cosmic-context-panel">
+                <h4 class="cosmic-context-title"><span class="sigil-bullet">✦</span> Langit Hari Ini</h4>
+                <ul class="zd-chart-list" id="personal-sky"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+{% block zodiak_js %}
+<script src="{{ url_for('zodiak.static', filename='js/personal.js') }}"></script>
+{% endblock %}

@@ -1,8 +1,6 @@
 import ephem
 import requests
 import datetime
-import hashlib
-import math
 import re
 
 from core.core import get_firestore_client, transact
@@ -15,6 +13,16 @@ except ImportError:
     AlreadyExists = ()
     FieldFilter = None
 
+from .astro import (
+    PLANETS,
+    RETROGRADE_PLANETS,
+    TRANSIT_PLANETS,
+    event_lines,
+    is_retrograde,
+    sign_of,
+    sky_events,
+)
+from .astro import longitude as get_longitude_at
 from .bank import (
     determine_zodiac_from_date,
     get_ai_compatibility_modes,
@@ -36,7 +44,7 @@ ZODIAC_DATA = {
         "lucky_number": 9,
         "lucky_color": "Merah",
         "compatible_signs": ["Leo", "Sagittarius", "Gemini"],
-        "base_ratings": {"love": 85, "career": 90, "health": 80},
+        "base_ratings": {"love": 78, "career": 83, "health": 73},
     },
     "taurus": {
         "name": "Taurus",
@@ -49,7 +57,7 @@ ZODIAC_DATA = {
         "lucky_number": 6,
         "lucky_color": "Hijau",
         "compatible_signs": ["Virgo", "Capricorn", "Cancer"],
-        "base_ratings": {"love": 90, "career": 80, "health": 85},
+        "base_ratings": {"love": 83, "career": 73, "health": 78},
     },
     "gemini": {
         "name": "Gemini",
@@ -62,7 +70,7 @@ ZODIAC_DATA = {
         "lucky_number": 5,
         "lucky_color": "Kuning",
         "compatible_signs": ["Libra", "Aquarius", "Aries"],
-        "base_ratings": {"love": 75, "career": 85, "health": 90},
+        "base_ratings": {"love": 68, "career": 78, "health": 83},
     },
     "cancer": {
         "name": "Cancer",
@@ -75,7 +83,7 @@ ZODIAC_DATA = {
         "lucky_number": 2,
         "lucky_color": "Putih",
         "compatible_signs": ["Scorpio", "Pisces", "Taurus"],
-        "base_ratings": {"love": 95, "career": 70, "health": 80},
+        "base_ratings": {"love": 88, "career": 63, "health": 73},
     },
     "leo": {
         "name": "Leo",
@@ -88,7 +96,7 @@ ZODIAC_DATA = {
         "lucky_number": 1,
         "lucky_color": "Emas",
         "compatible_signs": ["Aries", "Sagittarius", "Libra"],
-        "base_ratings": {"love": 88, "career": 92, "health": 85},
+        "base_ratings": {"love": 81, "career": 85, "health": 78},
     },
     "virgo": {
         "name": "Virgo",
@@ -105,7 +113,7 @@ ZODIAC_DATA = {
         "lucky_number": 3,
         "lucky_color": "Perak",
         "compatible_signs": ["Taurus", "Capricorn", "Scorpio"],
-        "base_ratings": {"love": 80, "career": 88, "health": 92},
+        "base_ratings": {"love": 73, "career": 81, "health": 85},
     },
     "libra": {
         "name": "Libra",
@@ -118,20 +126,20 @@ ZODIAC_DATA = {
         "lucky_number": 7,
         "lucky_color": "Merah Muda",
         "compatible_signs": ["Gemini", "Aquarius", "Leo"],
-        "base_ratings": {"love": 92, "career": 78, "health": 88},
+        "base_ratings": {"love": 85, "career": 71, "health": 81},
     },
     "scorpio": {
         "name": "Scorpio",
         "date_range": "23 Oktober - 21 November",
         "element": "Air",
         "ruler": "Pluto",
-        "ruler_planet": "mars",
+        "ruler_planet": "pluto",
         "strengths": ["Cerdik", "Kuat", "Pemberani", "Penuh gairah"],
         "weaknesses": ["Kurang percaya orang", "Cemburuan", "Tertutup", "Keras"],
         "lucky_number": 8,
         "lucky_color": "Merah Karat",
         "compatible_signs": ["Cancer", "Pisces", "Virgo"],
-        "base_ratings": {"love": 85, "career": 95, "health": 80},
+        "base_ratings": {"love": 78, "career": 88, "health": 73},
     },
     "sagittarius": {
         "name": "Sagittarius",
@@ -148,7 +156,7 @@ ZODIAC_DATA = {
         "lucky_number": 4,
         "lucky_color": "Biru",
         "compatible_signs": ["Aries", "Leo", "Aquarius"],
-        "base_ratings": {"love": 82, "career": 85, "health": 95},
+        "base_ratings": {"love": 75, "career": 78, "health": 88},
     },
     "capricorn": {
         "name": "Capricorn",
@@ -171,27 +179,27 @@ ZODIAC_DATA = {
         "lucky_number": 10,
         "lucky_color": "Cokelat",
         "compatible_signs": ["Taurus", "Virgo", "Pisces"],
-        "base_ratings": {"love": 78, "career": 94, "health": 87},
+        "base_ratings": {"love": 71, "career": 87, "health": 80},
     },
     "aquarius": {
         "name": "Aquarius",
         "date_range": "20 Januari - 18 Februari",
         "element": "Udara",
         "ruler": "Uranus",
-        "ruler_planet": "saturn",
+        "ruler_planet": "uranus",
         "strengths": ["Progresif", "Orisinal", "Mandiri", "Humanis"],
         "weaknesses": ["Menghindari emosi", "Tempramental", "Keras kepala"],
         "lucky_number": 11,
         "lucky_color": "Biru Langit",
         "compatible_signs": ["Gemini", "Libra", "Sagittarius"],
-        "base_ratings": {"love": 87, "career": 89, "health": 84},
+        "base_ratings": {"love": 80, "career": 82, "health": 77},
     },
     "pisces": {
         "name": "Pisces",
         "date_range": "19 Februari - 20 Maret",
         "element": "Air",
         "ruler": "Neptunus",
-        "ruler_planet": "jupiter",
+        "ruler_planet": "neptune",
         "strengths": [
             "Penuh kasih",
             "Artistik",
@@ -208,35 +216,31 @@ ZODIAC_DATA = {
         "lucky_number": 7,
         "lucky_color": "Hijau Laut",
         "compatible_signs": ["Cancer", "Scorpio", "Capricorn"],
-        "base_ratings": {"love": 90, "career": 80, "health": 91},
+        "base_ratings": {"love": 83, "career": 73, "health": 84},
     },
 }
-ELEMENT_COMPATIBILITY = {
-    "Api": {
-        "Api": {"score": 85, "love": 88, "comm": 85, "trust": 80, "future": 85},
-        "Tanah": {"score": 60, "love": 62, "comm": 58, "trust": 70, "future": 65},
-        "Udara": {"score": 92, "love": 90, "comm": 95, "trust": 88, "future": 92},
-        "Air": {"score": 50, "love": 55, "comm": 45, "trust": 50, "future": 52},
-    },
-    "Tanah": {
-        "Api": {"score": 60, "love": 62, "comm": 58, "trust": 70, "future": 65},
-        "Tanah": {"score": 88, "love": 85, "comm": 82, "trust": 95, "future": 90},
-        "Udara": {"score": 55, "love": 52, "comm": 60, "trust": 58, "future": 55},
-        "Air": {"score": 90, "love": 94, "comm": 88, "trust": 92, "future": 90},
-    },
-    "Udara": {
-        "Api": {"score": 92, "love": 90, "comm": 95, "trust": 88, "future": 92},
-        "Tanah": {"score": 55, "love": 52, "comm": 60, "trust": 58, "future": 55},
-        "Udara": {"score": 82, "love": 80, "comm": 92, "trust": 75, "future": 80},
-        "Air": {"score": 65, "love": 68, "comm": 62, "trust": 60, "future": 65},
-    },
-    "Air": {
-        "Api": {"score": 50, "love": 55, "comm": 45, "trust": 50, "future": 52},
-        "Tanah": {"score": 90, "love": 94, "comm": 88, "trust": 92, "future": 90},
-        "Udara": {"score": 65, "love": 68, "comm": 62, "trust": 60, "future": 65},
-        "Air": {"score": 94, "love": 96, "comm": 90, "trust": 95, "future": 92},
-    },
-}
+SIGN_ORDER = list(ZODIAC_DATA)
+
+ASPECT_MATCH = [
+    {"name": "Konjungsi (zodiak sama)", "love": 80, "friend": 82, "work": 76, "comm": 80, "trust": 85, "future": 75},
+    {"name": "Semi-sekstil (zodiak bersebelahan)", "love": 64, "friend": 70, "work": 68, "comm": 66, "trust": 62, "future": 63},
+    {"name": "Sekstil (elemen saling mendukung)", "love": 86, "friend": 92, "work": 86, "comm": 92, "trust": 84, "future": 86},
+    {"name": "Kuadratur (saling menantang)", "love": 55, "friend": 58, "work": 62, "comm": 50, "trust": 55, "future": 52},
+    {"name": "Trigon (elemen sama)", "love": 95, "friend": 93, "work": 90, "comm": 92, "trust": 95, "future": 94},
+    {"name": "Quincunx (sulit disejajarkan)", "love": 50, "friend": 56, "work": 58, "comm": 48, "trust": 52, "future": 50},
+    {"name": "Oposisi (kutub berlawanan)", "love": 78, "friend": 70, "work": 72, "comm": 72, "trust": 68, "future": 70},
+]
+
+
+def sign_distance(sign_one, sign_two):
+    steps = (SIGN_ORDER.index(sign_two) - SIGN_ORDER.index(sign_one)) % 12
+    return min(steps, 12 - steps)
+
+
+def aspect_between(sign_one, sign_two):
+    return ASPECT_MATCH[sign_distance(sign_one, sign_two)]
+
+
 GENERAL_CHARACTERISTICS = {
     "aries": {
         "physical_traits": [
@@ -601,19 +605,6 @@ GENERAL_CHARACTERISTICS = {
 }
 
 
-def get_planet_object(planet_name):
-    planets = {
-        "sun": ephem.Sun(),
-        "moon": ephem.Moon(),
-        "mercury": ephem.Mercury(),
-        "venus": ephem.Venus(),
-        "mars": ephem.Mars(),
-        "jupiter": ephem.Jupiter(),
-        "saturn": ephem.Saturn(),
-    }
-    return planets.get(planet_name)
-
-
 MOON_PHASES = [
     ("Bulan Baru", "🌑"),
     ("Bulan Sabit Awal", "🌒"),
@@ -642,22 +633,34 @@ INDONESIAN_MONTHS = [
     "Desember",
 ]
 
-RETROGRADE_PLANETS = ["mercury", "venus", "mars", "jupiter", "saturn"]
+STATION_AREAS = {"mercury": "career", "venus": "love"}
+STATION_WINDOW = datetime.timedelta(days=1, hours=12)
+HOUSE_TOPICS = [
+    "diri dan penampilan",
+    "uang dan nilai diri",
+    "komunikasi dan lingkungan dekat",
+    "rumah dan keluarga",
+    "asmara, hobi, dan kreativitas",
+    "rutinitas kerja dan kesehatan",
+    "pasangan dan kerja sama",
+    "perubahan besar dan keuangan bersama",
+    "belajar dan perjalanan",
+    "karier dan reputasi",
+    "teman dan komunitas",
+    "istirahat dan batin",
+]
+ASPECT_EFFECT = [3, 0, 2, -3, 3, -1, -2]
+HARD_CONJUNCTION = {"mars": -2, "saturn": -3}
+RATING_PLANETS = {
+    "love": {"venus": 3, "moon": 2},
+    "career": {"sun": 2, "jupiter": 2, "saturn": 2, "mercury": 1},
+    "health": {"mars": 2, "moon": 2, "sun": 1},
+}
 
 
 def get_moon_phase_label(elongation):
     index = int(((elongation % 360) + 22.5) // 45) % 8
     return MOON_PHASES[index]
-
-
-def get_geocentric_longitude(body):
-    return math.degrees(float(ephem.Ecliptic(body).lon))
-
-
-def get_longitude_at(planet_name, moment):
-    body = get_planet_object(planet_name)
-    body.compute(moment)
-    return get_geocentric_longitude(body)
 
 
 def format_indonesian_date(target):
@@ -670,12 +673,10 @@ def describe_sky(moment):
     moon_phase_label, moon_emoji = get_moon_phase_label(elongation)
     planet_status = {}
     for pname in RETROGRADE_PLANETS:
-        today = get_longitude_at(pname, moment)
-        yesterday = get_longitude_at(pname, ephem.Date(moment - 1))
-        is_retrograde = (today - yesterday + 180) % 360 - 180 < 0
+        backwards = is_retrograde(pname, moment)
         planet_status[pname] = {
-            "is_retrograde": is_retrograde,
-            "label": "⬅️ Retrograde" if is_retrograde else "✅ Langsung",
+            "is_retrograde": backwards,
+            "label": "⬅️ Retrograde" if backwards else "✅ Langsung",
         }
     return {
         "moon_phase": moon_phase_label,
@@ -683,6 +684,7 @@ def describe_sky(moment):
         "moon_illumination": round(moon.phase, 1),
         "moon_elongation": round(elongation, 1),
         "planet_status": planet_status,
+        "positions": {pname: sign_of(get_longitude_at(pname, moment)) for pname in TRANSIT_PLANETS},
     }
 
 
@@ -735,35 +737,60 @@ def get_cosmic_context(now_utc=None):
     return {
         "date": today_str,
         **sky,
+        "events": sky_events(now_utc),
         "weather": weather_label,
         "weather_code": weather_code,
         "temperature": temperature,
     }
 
 
-def generate_dynamic_ratings(base_ratings, cosmic, ruler_planet, sign_key):
-    love = base_ratings["love"]
-    career = base_ratings["career"]
-    health = base_ratings["health"]
-    seed = hashlib.md5(f"{cosmic['date']}_{sign_key}".encode()).hexdigest()
-    var_love = (int(seed[0:2], 16) % 15) - 7
-    var_career = (int(seed[2:4], 16) % 15) - 7
-    var_health = (int(seed[4:6], 16) % 15) - 7
-    love += var_love
-    career += var_career
-    health += var_health
-    moon_pct = cosmic["moon_illumination"]
-    planet_info = cosmic["planet_status"].get(ruler_planet, {})
-    is_retrograde = planet_info.get("is_retrograde", False)
-    if moon_pct >= 90:
-        love += 5
-    if is_retrograde:
-        career -= 6
-    return {
-        "love": min(99, max(40, love)),
-        "career": min(99, max(40, career)),
-        "health": min(99, max(40, health)),
+def transit_effect(sign_key, planet, planet_sign):
+    distance = sign_distance(sign_key, planet_sign)
+    if distance == 0 and planet in HARD_CONJUNCTION:
+        return HARD_CONJUNCTION[planet]
+    return ASPECT_EFFECT[distance]
+
+
+def generate_dynamic_ratings(sign_key, cosmic):
+    z = ZODIAC_DATA[sign_key]
+    positions = cosmic["positions"]
+    ratings = {
+        area: z["base_ratings"][area]
+        + sum(weight * transit_effect(sign_key, planet, positions[planet]) for planet, weight in weights.items())
+        for area, weights in RATING_PLANETS.items()
     }
+    if cosmic["moon_illumination"] >= 90:
+        ratings["love"] += 5
+    if cosmic["planet_status"].get(z["ruler_planet"], {}).get("is_retrograde"):
+        ratings["career"] -= 6
+    events = cosmic.get("events")
+    if events:
+        if events["void"]["active"]:
+            ratings["career"] -= 3
+        for station in events["stations"]:
+            if station["planet"] in STATION_AREAS and abs(station["time"] - events["day_end"]) <= STATION_WINDOW:
+                ratings[STATION_AREAS[station["planet"]]] -= 3
+    return {area: min(99, max(40, score)) for area, score in ratings.items()}
+
+
+def transit_lines(sign_key, cosmic):
+    own = SIGN_ORDER.index(sign_key)
+    lines = []
+    for planet in TRANSIT_PLANETS:
+        planet_sign = cosmic["positions"][planet]
+        house = (SIGN_ORDER.index(planet_sign) - own) % 12
+        lines.append(
+            f"- {PLANETS[planet][1]} di {ZODIAC_DATA[planet_sign]['name']}, rumah {house + 1} dari {ZODIAC_DATA[sign_key]['name']} "
+            f"({HOUSE_TOPICS[house]}), aspek {aspect_between(sign_key, planet_sign)['name'].split(' (')[0]}"
+        )
+    retro = [PLANETS[p][1] for p, info in cosmic["planet_status"].items() if info["is_retrograde"]]
+    lines.append("- Retrograde: " + (", ".join(retro) if retro else "tidak ada"))
+    events = cosmic.get("events")
+    if events:
+        lines.append("Posisi derajat: " + ", ".join(f"{PLANETS[p][1]} {text}" for p, text in events["positions"].items()))
+        lines.append("Peristiwa langit:")
+        lines += [f"- {line}" for line in event_lines(events)]
+    return "\n".join(lines)
 
 
 ROOM_TTL_HOURS = 24

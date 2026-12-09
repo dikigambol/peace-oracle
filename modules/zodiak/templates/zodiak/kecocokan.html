@@ -1,34 +1,10 @@
-{% extends 'base.html' %}
-{% block backdrop %}{% endblock %}
-{% block backdrop_js %}{% endblock %}
+{% extends 'zodiak/_base.html' %}
+{% import 'zodiak/_macros.html' as zd %}
+{% set sigil = "🜂" %}
+{% set subtitle = "Cek Kecocokan Pasangan & Hubungan Zodiak" %}
 {% block title %}Kecocokan Zodiak - Peace Oracle{% endblock %}
 {% block description %}Cek kecocokan dua zodiak untuk asmara, pertemanan, dan kerja, atau main quiz kecocokan bareng pasangan pakai satu kode room.{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('zodiak.static', filename='css/style.css') }}?v=gothic-v3">
-{% endblock %}
-
-{% block content %}
-<div class="stars-bg"></div>
-
-<!-- Grand Header -->
-<header class="app-header">
-  <div class="header-container">
-    <div class="gothic-brand">
-      <span class="gothic-sigil-mark">🜂</span>
-      <h1 class="logo-title">ZODIAK ORACLE</h1>
-      <span class="gothic-subtitle">Cek Kecocokan Pasangan &amp; Hubungan Zodiak</span>
-    </div>
-  </div>
-  <nav class="app-nav">
-    <a href="{{ url_for('zodiak.home') }}" class="nav-item"><span class="nav-sigil">I</span> Ramalan</a>
-    <a href="{{ url_for('zodiak.compatibility_page') }}" class="nav-item active"><span class="nav-sigil">II</span> Kecocokan</a>
-    <a href="{{ url_for('zodiak.general_page') }}" class="nav-item"><span class="nav-sigil">III</span> Karakter</a>
-    <a href="{{ url_for('zodiak.roasting_page') }}" class="nav-item"><span class="nav-sigil">IV</span> Roasting</a>
-  </nav>
-</header>
-
-<main class="main-content">
+{% block zodiak_content %}
   <!-- Tab Switcher -->
   <div class="compatibility-tab-switcher gothic-tab-switcher">
     <button type="button" class="comp-tab-btn active" id="tab-btn-standard" data-tab="standard">
@@ -63,21 +39,7 @@
             <label for="sign-one-select-large" class="gothic-field-label">
               <span class="sigil-bullet">☽</span> Zodiak Pertama
             </label>
-            <select id="sign-one-select-large" class="custom-select-large gothic-select">
-              <option value="" disabled selected>Pilih Zodiak Pertama</option>
-              <option value="aries">Aries (Api)</option>
-              <option value="taurus">Taurus (Tanah)</option>
-              <option value="gemini">Gemini (Udara)</option>
-              <option value="cancer">Cancer (Air)</option>
-              <option value="leo">Leo (Api)</option>
-              <option value="virgo">Virgo (Tanah)</option>
-              <option value="libra">Libra (Udara)</option>
-              <option value="scorpio">Scorpio (Air)</option>
-              <option value="sagittarius">Sagittarius (Api)</option>
-              <option value="capricorn">Capricorn (Tanah)</option>
-              <option value="aquarius">Aquarius (Udara)</option>
-              <option value="pisces">Pisces (Air)</option>
-            </select>
+            {{ zd.sign_select("sign-one-select-large", "Pilih Zodiak Pertama") }}
           </div>
 
           <div class="heart-divider-large gothic-nexus-wrapper">
@@ -92,23 +54,28 @@
             <label for="sign-two-select-large" class="gothic-field-label">
               <span class="sigil-bullet">☾</span> Zodiak Kedua
             </label>
-            <select id="sign-two-select-large" class="custom-select-large gothic-select">
-              <option value="" disabled selected>Pilih Zodiak Kedua</option>
-              <option value="aries">Aries (Api)</option>
-              <option value="taurus">Taurus (Tanah)</option>
-              <option value="gemini">Gemini (Udara)</option>
-              <option value="cancer">Cancer (Air)</option>
-              <option value="leo">Leo (Api)</option>
-              <option value="virgo">Virgo (Tanah)</option>
-              <option value="libra">Libra (Udara)</option>
-              <option value="scorpio">Scorpio (Air)</option>
-              <option value="sagittarius">Sagittarius (Api)</option>
-              <option value="capricorn">Capricorn (Tanah)</option>
-              <option value="aquarius">Aquarius (Udara)</option>
-              <option value="pisces">Pisces (Air)</option>
-            </select>
+            {{ zd.sign_select("sign-two-select-large", "Pilih Zodiak Kedua") }}
           </div>
         </div>
+
+        <details class="zd-synastry" id="synastry-box">
+          <summary>Pakai data lahir (lebih akurat)</summary>
+          <div class="zd-synastry-body">
+            <p class="zd-synastry-note">Isi tanggal lahir keduanya untuk sinastri: kecocokan dihitung dari aspek antar planet di chart kalian, bukan cuma zodiak.</p>
+            <div class="zd-synastry-person">
+              <span class="gothic-field-label"><span class="sigil-bullet">☽</span> Orang Pertama</span>
+              <input type="date" id="syn-a-date" class="custom-select-large gothic-select zd-birth-input" aria-label="Tanggal lahir Orang Pertama" min="1900-01-01" max="{{ today }}" data-me="birth-date" />
+              <input type="time" id="syn-a-time" class="custom-select-large gothic-select zd-birth-input" aria-label="Jam lahir Orang Pertama (opsional)" data-me="birth-time" />
+              <input type="text" id="syn-a-city" class="custom-select-large gothic-select zd-birth-input" aria-label="Kota lahir Orang Pertama" maxlength="60" placeholder="Kota lahir (default: Jakarta)" autocomplete="off" data-me="birth-city" />
+            </div>
+            <div class="zd-synastry-person">
+              <span class="gothic-field-label"><span class="sigil-bullet">☾</span> Orang Kedua</span>
+              <input type="date" id="syn-b-date" class="custom-select-large gothic-select zd-birth-input" aria-label="Tanggal lahir Orang Kedua" min="1900-01-01" max="{{ today }}" />
+              <input type="time" id="syn-b-time" class="custom-select-large gothic-select zd-birth-input" aria-label="Jam lahir Orang Kedua (opsional)" />
+              <input type="text" id="syn-b-city" class="custom-select-large gothic-select zd-birth-input" aria-label="Kota lahir Orang Kedua" maxlength="60" placeholder="Kota lahir (default: Jakarta)" autocomplete="off" />
+            </div>
+          </div>
+        </details>
 
         <div class="relation-mode-container gothic-mode-container">
           <label class="relation-mode-label gothic-field-label">
@@ -185,6 +152,7 @@
           <div class="forecast-section" style="margin: 2rem 0;">
             <h4 class="codex-section-heading"><span class="sigil-bullet">✦</span> Gambaran Hubungan</h4>
             <p class="manuscript-lead-quote" id="comp-narrative">Kombinasi antara...</p>
+            <ul class="zd-chart-list hidden" id="comp-synastry-list"></ul>
           </div>
 
           <div class="stats-section gothic-ratings-box" style="margin-bottom: 2rem;">
@@ -310,21 +278,7 @@
               <label for="quiz-select-sign" class="gothic-field-label">
                 <span class="sigil-bullet">☾</span> Zodiak Anda
               </label>
-              <select id="quiz-select-sign" class="custom-select-large gothic-select">
-                <option value="" disabled selected>Pilih Zodiak</option>
-                <option value="aries">Aries (Api)</option>
-                <option value="taurus">Taurus (Tanah)</option>
-                <option value="gemini">Gemini (Udara)</option>
-                <option value="cancer">Cancer (Air)</option>
-                <option value="leo">Leo (Api)</option>
-                <option value="virgo">Virgo (Tanah)</option>
-                <option value="libra">Libra (Udara)</option>
-                <option value="scorpio">Scorpio (Air)</option>
-                <option value="sagittarius">Sagittarius (Api)</option>
-                <option value="capricorn">Capricorn (Tanah)</option>
-                <option value="aquarius">Aquarius (Udara)</option>
-                <option value="pisces">Pisces (Air)</option>
-              </select>
+              {{ zd.sign_select("quiz-select-sign", "Pilih Zodiak") }}
             </div>
           </div>
         </div>
@@ -480,16 +434,7 @@
       </div>
     </div>
   </section>
-</main>
-
-<footer class="app-footer">
-  <div class="footer-sigil">✦ 🜂 ✦</div>
-  <p>&copy; 2026 Zodiak Peace. Dibuat dengan penuh keindahan kosmik.</p>
-</footer>
 {% endblock %}
-
-{% block extra_js %}
-<script src="{{ url_for('zodiak.static', filename='js/zodiak-core.js') }}"></script>
-<script src="{{ url_for('zodiak.static', filename='js/zodiac-icons.js') }}"></script>
+{% block zodiak_js %}
 <script src="{{ url_for('zodiak.static', filename='js/kecocokan.js') }}?v=gothic-v3"></script>
 {% endblock %}

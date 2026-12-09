@@ -198,13 +198,6 @@
   position: relative;
 }
 
-.quote-icon {
-  font-size: 1.2rem;
-  color: var(--gold-antique);
-  margin-bottom: 0.5rem;
-  display: block;
-}
-
 .roast-quote-text {
   font-family: var(--font-manuscript);
   font-size: 1.2rem;
@@ -213,14 +206,6 @@
   line-height: 1.75;
   color: var(--ink-parchment);
   margin-bottom: 0.65rem;
-}
-
-.quote-author {
-  font-family: var(--font-epigraphy);
-  font-size: 0.76rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold-dim);
 }
 
 /* Occult Penance / Tip Scroll */
@@ -233,23 +218,6 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-}
-
-.tip-sigil-icon {
-  color: var(--gold-foil);
-  font-size: 1.3rem;
-  line-height: 1;
-  margin-top: 0.2rem;
-}
-
-.tip-label {
-  font-family: var(--font-epigraphy);
-  font-size: 0.78rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold-foil);
-  margin-bottom: 0.3rem;
-  display: block;
 }
 
 .tip-text,
@@ -284,10 +252,6 @@
   text-align: center;
   margin-bottom: 1.75rem;
   line-height: 1.7;
-}
-
-.pair-roast-desc b {
-  color: var(--gold-foil);
 }
 
 .pair-select-group {

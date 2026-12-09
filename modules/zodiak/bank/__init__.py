@@ -13,3 +13,4 @@ from .zodiak_quiz_bank import (
     calculate_quiz_match,
     get_ai_couple_quiz_analysis,
 )
+from .zodiak_personal_bank import get_personal_reading

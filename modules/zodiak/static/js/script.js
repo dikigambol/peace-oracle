@@ -103,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (rulerText) rulerText.style.color = retro ? "#fca5a5" : "";
       setText("cosmic-weather-text", c.weather);
+      if (Zodiak && Zodiak.fillList) Zodiak.fillList(document.getElementById("cosmic-events"), c.events);
     }
     ["love", "career", "health"].forEach((key) => {
       const bar = document.getElementById(`${key}-bar`);

@@ -203,11 +203,12 @@
     return sign;
   }
 
-  function markMySign() {
-    const me = window.PeaceMe ? window.PeaceMe.get() : {};
-    if (!me.date) return;
-    const sign = signFromDate(me.date);
-    document.querySelectorAll('.sigil-btn[data-sign="' + sign + '"]:not(.is-mine)').forEach((button) => {
+  function markSign(sign) {
+    document.querySelectorAll(".sigil-btn.is-mine").forEach((button) => {
+      button.classList.remove("is-mine");
+      button.querySelectorAll(".zd-mine-badge").forEach((badge) => badge.remove());
+    });
+    document.querySelectorAll('.sigil-btn[data-sign="' + sign + '"]').forEach((button) => {
       button.classList.add("is-mine");
       const badge = document.createElement("span");
       badge.className = "zd-mine-badge";
@@ -215,10 +216,27 @@
       button.appendChild(badge);
     });
     const select = document.getElementById("sign-one-select-large");
-    if (select && !select.value && select.querySelector('option[value="' + sign + '"]')) {
+    const untouched = select && (!select.value || select.value === select.dataset.mine);
+    if (untouched && select.value !== sign && select.querySelector('option[value="' + sign + '"]')) {
       select.value = sign;
+      select.dataset.mine = sign;
       select.dispatchEvent(new Event("change", { bubbles: true }));
     }
+  }
+
+  function markMySign() {
+    const me = window.PeaceMe ? window.PeaceMe.get() : {};
+    if (!me.date) return;
+    const guess = signFromDate(me.date);
+    markSign(guess);
+    const params = new URLSearchParams({ date: me.date });
+    if (me.time) params.set("time", me.time);
+    fetch("/api/zodiak/sign?" + params.toString())
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data && data.sign && data.sign !== guess) markSign(data.sign);
+      })
+      .catch(() => {});
   }
 
   window.Zodiak.signFromDate = signFromDate;

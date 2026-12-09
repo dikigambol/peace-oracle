@@ -128,10 +128,6 @@ def get_firestore_client():
         return None
 
 
-def db_available():
-    return get_firestore_client() is not None
-
-
 class TransactionFailed(Exception):
     pass
 

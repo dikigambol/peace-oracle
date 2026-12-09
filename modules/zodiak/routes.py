@@ -1,8 +1,25 @@
 import datetime
 from flask import Blueprint, render_template, jsonify, request
+from .astro import (
+    AREA_POINTS,
+    WIB,
+    big_three_text,
+    chart_key,
+    chart_summary,
+    chart_text,
+    event_lines,
+    geocode,
+    natal_chart,
+    personal_ratings,
+    sky_events,
+    synastry,
+    to_ephem,
+    transit_text,
+    transits_to_natal,
+)
+from .bank import get_personal_reading
 from .data import (
     AlreadyExists,
-    ELEMENT_COMPATIBILITY,
     GENERAL_CHARACTERISTICS,
     ROOM_CODE_ATTEMPTS,
     ROOM_CODE_NAMESPACE,
@@ -10,7 +27,8 @@ from .data import (
     ROOM_TTL_HOURS,
     ZODIAC_DATA,
     allocate_room_code,
-    generate_dynamic_ratings,
+    aspect_between,
+    determine_zodiac_from_date,
     get_ai_compatibility_modes,
     get_ai_relationship_roast,
     get_ai_roast,
@@ -41,7 +59,7 @@ def home():
 
 @zodiak_bp.route("/zodiak/kecocokan")
 def compatibility_page():
-    return render_template("zodiak/kecocokan.html")
+    return render_template("zodiak/kecocokan.html", today=datetime.date.today().isoformat())
 
 
 @zodiak_bp.route("/zodiak/general")
@@ -52,6 +70,11 @@ def general_page():
 @zodiak_bp.route("/zodiak/roasting")
 def roasting_page():
     return render_template("zodiak/roasting.html")
+
+
+@zodiak_bp.route("/zodiak/personal")
+def personal_page():
+    return render_template("zodiak/personal.html", today=datetime.date.today().isoformat())
 
 
 def read_sign(value):
@@ -94,9 +117,7 @@ def get_zodiac(sign):
     z = ZODIAC_DATA[sign_key]
     cosmic = get_cosmic_context()
     genz_readings = get_daily_horoscope(sign_key, cosmic)
-    dynamic_ratings = genz_readings.get("ratings") or generate_dynamic_ratings(
-        z["base_ratings"], cosmic, z["ruler_planet"], sign_key
-    )
+    dynamic_ratings = genz_readings["ratings"]
     youtube_track = genz_readings.get("youtube_track") or get_daily_youtube_track(
         sign_key, cosmic
     )
@@ -128,6 +149,7 @@ def get_zodiac(sign):
                 "ruler_status": ruler_status,
                 "ruler_is_retrograde": planet_info.get("is_retrograde", False),
                 "weather": cosmic["weather"],
+                "events": event_lines(cosmic["events"], 6),
             },
         }
     )
@@ -157,34 +179,117 @@ def get_general_details(sign):
     )
 
 
-@zodiak_bp.route("/api/zodiak/compatibility/<sign_one>/<sign_two>")
-def get_compatibility(sign_one, sign_two):
-    s1_key = sign_one.lower()
-    s2_key = sign_two.lower()
-    if s1_key not in ZODIAC_DATA or s2_key not in ZODIAC_DATA:
-        return jsonify({"error": "Zodiac sign not found"}), 404
-    z1 = ZODIAC_DATA[s1_key]
-    z2 = ZODIAC_DATA[s2_key]
+@zodiak_bp.route("/api/zodiak/sign")
+def get_birth_sign():
+    try:
+        birth_date = datetime.date.fromisoformat(request.args.get("date", ""))
+        birth_time = datetime.time.fromisoformat(request.args.get("time") or "12:00")
+    except ValueError:
+        return jsonify({"error": "Tanggal atau jam lahir tidak valid"}), 400
+    return jsonify({"sign": determine_zodiac_from_date(birth_date, birth_time)})
+
+
+MIN_BIRTH_YEAR = 1900
+CITY_NOT_FOUND = "Kota lahir tidak ditemukan. Coba tulis nama kota atau kabupaten lain."
+BAD_BIRTH = "Tanggal atau jam lahir tidak valid."
+
+
+def read_birth(entry):
+    if not isinstance(entry, dict):
+        raise ValueError
+    birth_date = datetime.date.fromisoformat(str(entry.get("date") or ""))
+    if birth_date.year < MIN_BIRTH_YEAR or birth_date > datetime.date.today():
+        raise ValueError
+    time_text = str(entry.get("time") or "").strip()
+    birth_time = datetime.time.fromisoformat(time_text) if time_text else None
+    return birth_date, birth_time, str(entry.get("city") or "")
+
+
+def build_chart(entry):
+    birth_date, birth_time, city = read_birth(entry)
+    place = geocode(city)
+    return natal_chart(birth_date, birth_time, place) if place else None
+
+
+@zodiak_bp.route("/api/zodiak/personal", methods=["POST"])
+def personal_reading():
+    if not request.is_json:
+        return jsonify({"error": "Kirim data dalam format JSON."}), 415
+    try:
+        chart = build_chart(request.get_json(silent=True))
+    except ValueError:
+        return jsonify({"error": BAD_BIRTH}), 400
+    if chart is None:
+        return jsonify({"error": CITY_NOT_FOUND}), 502
+    now = datetime.datetime.now(datetime.timezone.utc)
+    moment = to_ephem(now)
+    transits = transits_to_natal(chart, moment)
+    ratings = personal_ratings(chart, transits, moment)
+    summary = chart_summary(chart)
+    facts = {
+        "big_three": big_three_text(summary),
+        "chart_text": chart_text(summary),
+        "transit_lines": [transit_text(item) for item in transits[:8]],
+        "area_lines": {
+            area: [transit_text(item) for item in transits if item["natal"] in points]
+            for area, points in AREA_POINTS.items()
+        },
+        "sky_lines": event_lines(sky_events(now), 6),
+        "ratings": ratings,
+    }
+    today = now.astimezone(WIB).date().isoformat()
+    reading = get_personal_reading(facts, f"{chart_key(chart)}_{today}")
+    return jsonify(
+        {**summary, "transits": facts["transit_lines"], "sky": facts["sky_lines"], "ratings": ratings, "reading": reading}
+    )
+
+
+@zodiak_bp.route("/api/zodiak/synastry", methods=["POST"])
+def synastry_reading():
+    if not request.is_json:
+        return jsonify({"error": "Kirim data dalam format JSON."}), 415
+    payload = request.get_json(silent=True) or {}
+    try:
+        chart_a = build_chart(payload.get("a"))
+        chart_b = build_chart(payload.get("b"))
+    except (ValueError, AttributeError):
+        return jsonify({"error": BAD_BIRTH}), 400
+    if chart_a is None or chart_b is None:
+        return jsonify({"error": CITY_NOT_FOUND}), 502
+    result = synastry(chart_a, chart_b)
+    scores = result["scores"]
+    s1_key = chart_a["planets"]["sun"]["sign"]
+    s2_key = chart_b["planets"]["sun"]["sign"]
+    z1, z2 = ZODIAC_DATA[s1_key], ZODIAC_DATA[s2_key]
+    metrics = {
+        "love": scores["romance"],
+        "friend": scores["friendship"],
+        "work": scores["work"],
+        "comm": scores["friendship"],
+        "trust": scores["work"],
+        "future": round(sum(scores.values()) / 3),
+    }
+    basis = "sinastri chart lahir: " + ("; ".join(result["aspects"]) or "tidak ada aspek ketat")
+    modes_data = get_ai_compatibility_modes(
+        s1_key, s2_key, z1["name"], z1["element"], z2["name"], z2["element"],
+        build_modes(z1, z2, metrics), basis, chart_key=f"syn_{chart_key(chart_a)}_{chart_key(chart_b)}",
+    )
+    return jsonify(
+        {
+            "sign_one": z1["name"],
+            "sign_two": z2["name"],
+            "element_one": z1["element"],
+            "element_two": z2["element"],
+            "modes": modes_data,
+            "synastry": result["aspects"],
+        }
+    )
+
+
+def build_modes(z1, z2, base_metrics):
     elem_one = z1["element"]
     elem_two = z2["element"]
-    base_metrics = ELEMENT_COMPATIBILITY[elem_one][elem_two].copy()
-    if s1_key == s2_key:
-        base_metrics.update(
-            {"score": 80, "love": 82, "comm": 78, "trust": 85, "future": 75}
-        )
-    elif (
-        (s1_key == "scorpio" and s2_key == "cancer")
-        or (s1_key == "cancer" and s2_key == "scorpio")
-        or (s1_key == "leo" and s2_key == "aries")
-        or (s1_key == "aries" and s2_key == "leo")
-        or (s1_key == "gemini" and s2_key == "libra")
-        or (s1_key == "libra" and s2_key == "gemini")
-    ):
-        base_metrics.update(
-            {"score": 98, "love": 99, "comm": 97, "trust": 98, "future": 98}
-        )
-    base_score = base_metrics["score"]
-    love_score = min(99, max(45, int(base_score * 1.02)))
+    love_score = base_metrics["love"]
     if love_score >= 85:
         love_status = "Sangat Harmonis (Kosmik Selaras) ✨"
         love_summary = f"Kombinasi asmara antara {z1['name']} ({elem_one}) dan {z2['name']} ({elem_two}) membentuk perpaduan cinta yang luar biasa kuat dan penuh daya tarik emosional."
@@ -221,20 +326,7 @@ def get_compatibility(sign_one, sign_two):
             "Kecerobohan emosi saat dipicu rasa cemburu",
             "Perbedaan ritme mengekspresikan kasih sayang",
         ]
-    friend_score = min(
-        99,
-        max(
-            40,
-            int(
-                base_score * 0.98
-                + (
-                    10
-                    if elem_one in ["Udara", "Api"] and elem_two in ["Udara", "Api"]
-                    else 0
-                )
-            ),
-        ),
-    )
+    friend_score = base_metrics["friend"]
     if friend_score >= 85:
         friend_status = "Bestie Sejati (Frekuensi Selaras) 🤝"
         friend_summary = f"Sebagai sahabat, {z1['name']} dan {z2['name']} adalah kombinasi duo paling seru! Keduanya bisa ngobrolin apa saja dari spill the tea hingga topik filsafat tanpa takut di-judge."
@@ -271,20 +363,7 @@ def get_compatibility(sign_one, sign_two):
             "Gaya bercanda kadang tidak sengaja menyinggung perasaan",
             "Perbedaan selera aktivitas waktu luang",
         ]
-    work_score = min(
-        99,
-        max(
-            40,
-            int(
-                base_score * 0.95
-                + (
-                    12
-                    if elem_one in ["Tanah", "Api"] and elem_two in ["Tanah", "Api"]
-                    else 5
-                )
-            ),
-        ),
-    )
+    work_score = base_metrics["work"]
     if work_score >= 85:
         work_status = "Dream Team Profesional (Sinergi Tinggi) 💼"
         work_summary = f"Di tempat kerja, {z1['name']} dan {z2['name']} adalah kombinasi Dream Team! Satu pihak mahir memikirkan ide & strategi, sementara pihak lainnya tangguh dalam eksekusi target."
@@ -368,8 +447,23 @@ def get_compatibility(sign_one, sign_two):
             },
         },
     }
+    return modes_data
+
+
+@zodiak_bp.route("/api/zodiak/compatibility/<sign_one>/<sign_two>")
+def get_compatibility(sign_one, sign_two):
+    s1_key = sign_one.lower()
+    s2_key = sign_two.lower()
+    if s1_key not in ZODIAC_DATA or s2_key not in ZODIAC_DATA:
+        return jsonify({"error": "Zodiac sign not found"}), 404
+    z1 = ZODIAC_DATA[s1_key]
+    z2 = ZODIAC_DATA[s2_key]
+    elem_one = z1["element"]
+    elem_two = z2["element"]
+    base_metrics = aspect_between(s1_key, s2_key)
+    modes_data = build_modes(z1, z2, base_metrics)
     modes_data = get_ai_compatibility_modes(
-        s1_key, s2_key, z1["name"], elem_one, z2["name"], elem_two, modes_data
+        s1_key, s2_key, z1["name"], elem_one, z2["name"], elem_two, modes_data, base_metrics["name"]
     )
     return jsonify(
         {
@@ -432,9 +526,7 @@ def zodiac_pair_score(host_sign, partner_sign):
     partner_key = (partner_sign or "").lower()
     if host_key not in ZODIAC_DATA or partner_key not in ZODIAC_DATA:
         return 75
-    host_element = ZODIAC_DATA[host_key]["element"]
-    partner_element = ZODIAC_DATA[partner_key]["element"]
-    return ELEMENT_COMPATIBILITY.get(host_element, {}).get(partner_element, {}).get("love", 75)
+    return aspect_between(host_key, partner_key)["love"]
 
 
 def load_json_field(row, field, default=None):

@@ -48,6 +48,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const futurePercent = document.getElementById("param-future-percent");
   const strengthsList = document.getElementById("comp-strengths-list");
   const challengesList = document.getElementById("comp-challenges-list");
+  const synastryList = document.getElementById("comp-synastry-list");
+  const synastryValue = (key, field) => {
+    const input = document.getElementById(`syn-${key}-${field}`);
+    return input ? input.value : "";
+  };
+  const synastryEntry = (key) => ({
+    date: synastryValue(key, "date"),
+    time: synastryValue(key, "time"),
+    city: synastryValue(key, "city"),
+  });
   const modePills = document.querySelectorAll(".relation-pill");
   let currentMode = "romance";
   let lastFetchedData = null;
@@ -65,7 +75,14 @@ document.addEventListener("DOMContentLoaded", () => {
     btnCalc.addEventListener("click", async () => {
       const signOne = document.getElementById("sign-one-select-large").value;
       const signTwo = document.getElementById("sign-two-select-large").value;
-      if (!signOne || !signTwo) {
+      const dateOne = synastryValue("a", "date");
+      const dateTwo = synastryValue("b", "date");
+      if (dateTwo && !dateOne) {
+        window.showErrorToast("Isi tanggal lahir kedua orang untuk menghitung sinastri.");
+        return;
+      }
+      const useSynastry = Boolean(dateOne && dateTwo);
+      if (!useSynastry && (!signOne || !signTwo)) {
         window.showErrorToast("Harap pilih kedua zodiak terlebih dahulu.");
         return;
       }
@@ -80,7 +97,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       window.setButtonLoading(btnCalc, true, "Menghitung");
       try {
-        const data = await window.fetchJson(`/api/zodiak/compatibility/${signOne}/${signTwo}`);
+        const data = useSynastry
+          ? await window.fetchJson("/api/zodiak/synastry", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ a: synastryEntry("a"), b: synastryEntry("b") }),
+            })
+          : await window.fetchJson(`/api/zodiak/compatibility/${signOne}/${signTwo}`);
         lastFetchedData = data;
         setTimeout(() => {
           if (loaderPanel) loaderPanel.classList.add("hidden");
@@ -92,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (loaderPanel) loaderPanel.classList.add("hidden");
         if (instructionPanel) instructionPanel.classList.remove("hidden");
         window.setButtonLoading(btnCalc, false);
-        window.showErrorToast("Gagal memuat analisis kecocokan. Silakan coba lagi.");
+        window.showErrorToast(useSynastry ? err.message : "Gagal memuat analisis kecocokan. Silakan coba lagi.");
       }
     });
   }
@@ -103,6 +126,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Zodiak && Zodiak.setElementBadge) {
       Zodiak.setElementBadge(badgeOne, data.element_one, "element-badge", "fire");
       Zodiak.setElementBadge(badgeTwo, data.element_two, "element-badge", "water");
+    }
+    if (synastryList) {
+      const aspects = data.synastry || [];
+      Zodiak.fillList(synastryList, aspects);
+      synastryList.classList.toggle("hidden", !aspects.length);
     }
     renderSelectedMode(data, currentMode);
   }
